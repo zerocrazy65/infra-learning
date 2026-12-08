@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# OS & Logs
+.DS_Store
+*.log
+coverage/
+
+# Project-local third-party design skills (managed per phase 3.2 / 3.3)
+.agents/skills/
+.claude/
+.cursor/
+.windsurf/
+
+# Local planning scratch
+.superpowers/
