@@ -18,6 +18,7 @@ coverage/
 
 # Project-local third-party design skills (managed per phase 3.2 / 3.3)
 .agents/skills/
+skills-lock.json
 .claude/
 .cursor/
 .windsurf/
