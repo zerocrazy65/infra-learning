@@ -71,9 +71,9 @@ checklist:
    - **Target:** `cname.vercel-dns.com`
 3. รอประมาณ 1 นาทีจนสถานะ DNS และ HTTPS ขึ้น Valid
 
-### 4. โบนัส: ดีพลอยเว็บคู่มือนี้ขึ้น `playbook.katapat.dev` ได้ด้วย!
+### 4. โบนัส: ดีพลอยเว็บคู่มือนี้ขึ้น `infra-learning.katapat.dev` ได้ด้วย!
 
-เพราะเราเตรียม `apps/playbook/vercel.json` ไว้เรียบร้อยแล้ว คุณสามารถ Import Repo เดิมอีกครั้งบน Vercel โดยชี้ Root Directory ไปที่ `apps/playbook` แล้วผูก `playbook.katapat.dev` เพื่อเปิดอ่านคู่มือนี้บนมือถือได้ทุกที่!
+เพราะเราเตรียม `apps/playbook/vercel.json` ไว้เรียบร้อยแล้ว คุณสามารถ Import Repo เดิมอีกครั้งบน Vercel โดยชี้ Root Directory ไปที่ `apps/playbook` แล้วผูก `infra-learning.katapat.dev` เพื่อเปิดอ่านคู่มือนี้บนมือถือได้ทุกที่!
 
 ## จุดตรวจสอบก่อนไปต่อ
 

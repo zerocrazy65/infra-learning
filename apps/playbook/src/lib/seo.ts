@@ -1,4 +1,4 @@
-const SITE_URL = 'https://playbook.katapat.dev';
+const SITE_URL = 'https://infra-learning.katapat.dev';
 
 export function setPageMeta(input: {
   title: string;

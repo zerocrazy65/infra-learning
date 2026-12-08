@@ -2,9 +2,9 @@
 
 > คู่มือลงมือทำจริงสำหรับสร้าง Personal Task & File Tracker ครบ 7 โมดูล 20 บทเรียน บน Free-Tier Cloud 100% คู่กับโดเมน *.katapat.dev
 
-- Website: https://playbook.katapat.dev/
-- Glossary: https://playbook.katapat.dev/glossary
-- Sitemap: https://playbook.katapat.dev/sitemap.xml
+- Website: https://infra-learning.katapat.dev/
+- Glossary: https://infra-learning.katapat.dev/glossary
+- Sitemap: https://infra-learning.katapat.dev/sitemap.xml
 
 ## Core Stack
 - Frontend: React + Vite + TypeScript + Tailwind CSS (Vercel: tasks.katapat.dev)
