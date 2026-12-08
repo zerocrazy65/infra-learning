@@ -1,15 +1,26 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import {
+  ArrowUpRight,
+  KeyRound,
+  LayoutGrid,
+  Plug,
+  Terminal,
+  Wrench,
+} from 'lucide-react';
 import { GLOSSARY_ENTRIES } from '../data/glossary';
 import type { GlossaryEntry } from '../types/playbook';
 
-const CATEGORIES: Array<{ id: 'all' | GlossaryEntry['category']; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'tool', label: 'Tools' },
-  { id: 'port', label: 'Ports' },
-  { id: 'env', label: 'Env Vars' },
-  { id: 'command', label: 'CLI Commands' },
+const CATEGORIES: Array<{
+  id: 'all' | GlossaryEntry['category'];
+  label: string;
+  Icon: typeof LayoutGrid;
+}> = [
+  { id: 'all', label: 'All', Icon: LayoutGrid },
+  { id: 'tool', label: 'Tools', Icon: Wrench },
+  { id: 'port', label: 'Ports', Icon: Plug },
+  { id: 'env', label: 'Env Vars', Icon: KeyRound },
+  { id: 'command', label: 'CLI Commands', Icon: Terminal },
 ];
 
 export function GlossaryPage() {
@@ -22,8 +33,8 @@ export function GlossaryPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <header className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-2xs">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+      <header className="border-b border-[var(--color-border)] pb-6">
+        <h1 className="text-2xl font-bold tracking-[-0.025em] text-slate-950 sm:text-3xl">
           Glossary &amp; Quick Reference
         </h1>
         <p className="mt-2 max-w-[65ch] text-base leading-[1.75] text-slate-600">
@@ -32,30 +43,35 @@ export function GlossaryPage() {
         </p>
       </header>
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter glossary by category">
-        {CATEGORIES.map((tab) => (
+      <div
+        className="flex flex-wrap gap-2"
+        role="tablist"
+        aria-label="Filter glossary by category"
+      >
+        {CATEGORIES.map(({ id, label, Icon }) => (
           <button
-            key={tab.id}
+            key={id}
             type="button"
             role="tab"
-            aria-selected={category === tab.id}
-            onClick={() => setCategory(tab.id)}
-            className={`min-h-[44px] cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold transition-colors duration-150 sm:text-sm ${
-              category === tab.id
-                ? 'bg-teal-700 text-white shadow-2xs'
+            aria-selected={category === id}
+            onClick={() => setCategory(id)}
+            className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors duration-150 sm:text-sm ${
+              category === id
+                ? 'bg-teal-700 text-white'
                 : 'border border-[var(--color-border)] bg-[var(--color-surface)] text-slate-700 hover:bg-[var(--color-surface-subtle)]'
             }`}
           >
-            {tab.label}
+            <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>{label}</span>
           </button>
         ))}
       </div>
 
-      <div className="grid gap-4">
+      <div className="grid gap-3.5">
         {filtered.map((entry) => (
           <article
             key={entry.term}
-            className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-2xs"
+            className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
               <h2 className="font-mono text-sm font-bold text-slate-950 sm:text-base">
@@ -69,7 +85,7 @@ export function GlossaryPage() {
               {entry.summary}
             </p>
             {entry.example && (
-              <div className="mt-3 overflow-x-auto rounded-xl bg-[var(--color-code-bg)] px-3.5 py-2.5">
+              <div className="mt-3 overflow-x-auto rounded-lg bg-[var(--color-code-bg)] px-3.5 py-2.5">
                 <pre className="font-mono text-xs text-teal-300">
                   <code>{entry.example}</code>
                 </pre>
@@ -80,7 +96,7 @@ export function GlossaryPage() {
               className="mt-3.5 inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-teal-800 underline decoration-teal-300 underline-offset-2 hover:text-teal-950"
             >
               <span>Read full chapter</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </article>
         ))}

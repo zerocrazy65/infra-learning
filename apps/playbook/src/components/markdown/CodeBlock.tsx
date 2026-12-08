@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, Terminal } from 'lucide-react';
+import { Check, Copy, FileCode2, Terminal } from 'lucide-react';
 import hljs from 'highlight.js/lib/core';
 import bash from 'highlight.js/lib/languages/bash';
 import typescript from 'highlight.js/lib/languages/typescript';
@@ -29,6 +29,8 @@ hljs.registerLanguage('markdown', plaintext);
 hljs.registerLanguage('prisma', typescript);
 hljs.registerLanguage('text', plaintext);
 
+const SHELL_LANGUAGES = new Set(['bash', 'sh', 'zsh', 'shell']);
+
 interface CodeBlockProps {
   code: string;
   language?: string;
@@ -37,6 +39,7 @@ interface CodeBlockProps {
 export function CodeBlock({ code, language = 'text' }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
   const lang = language.toLowerCase();
+  const isShell = SHELL_LANGUAGES.has(lang);
 
   let highlightedHtml = '';
   try {
@@ -63,10 +66,14 @@ export function CodeBlock({ code, language = 'text' }: CodeBlockProps) {
   }
 
   return (
-    <div className="my-6 overflow-hidden rounded-2xl border border-slate-800 bg-[var(--color-code-bg)] text-slate-100 shadow-sm">
+    <div className="my-6 overflow-hidden rounded-xl border border-slate-800 bg-[var(--color-code-bg)] text-slate-100">
       <div className="flex items-center justify-between border-b border-slate-800/90 bg-[var(--color-code-header)] px-4 py-2 text-xs text-slate-300">
         <span className="inline-flex items-center gap-2 font-mono font-medium uppercase tracking-wider text-slate-400">
-          <Terminal className="h-3.5 w-3.5 text-teal-400" aria-hidden="true" />
+          {isShell ? (
+            <Terminal className="h-3.5 w-3.5 text-teal-400" strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <FileCode2 className="h-3.5 w-3.5 text-teal-400" strokeWidth={1.75} aria-hidden="true" />
+          )}
           <span>{lang}</span>
         </span>
         <button
@@ -77,12 +84,12 @@ export function CodeBlock({ code, language = 'text' }: CodeBlockProps) {
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+              <Check className="h-3.5 w-3.5 text-emerald-400" strokeWidth={1.75} aria-hidden="true" />
               <span className="text-emerald-300">Copied</span>
             </>
           ) : (
             <>
-              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+              <Copy className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               <span>Copy</span>
             </>
           )}

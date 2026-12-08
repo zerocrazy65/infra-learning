@@ -36,7 +36,7 @@ export function AppShell({ progress, children }: AppShellProps) {
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-surface)]/92 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <button
@@ -45,14 +45,14 @@ export function AppShell({ progress, children }: AppShellProps) {
               className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-700 transition-colors duration-150 hover:bg-[var(--color-surface-subtle)] lg:hidden"
               aria-label="Open navigation menu"
             >
-              <Menu className="h-5 w-5" aria-hidden="true" />
+              <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
             <Link
               to="/"
-              className="flex min-w-0 items-center gap-2.5 rounded-lg py-1 font-bold tracking-tight text-slate-900"
+              className="flex min-w-0 items-center gap-2.5 rounded-lg py-1 font-bold tracking-tight text-slate-950"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-teal-400 shadow-xs">
-                <Layers className="h-4.5 w-4.5" aria-hidden="true" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-teal-400">
+                <Layers className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <span className="truncate text-sm sm:text-base">
                 Infra-Learning Playbook
@@ -65,11 +65,11 @@ export function AppShell({ progress, children }: AppShellProps) {
               to="/glossary"
               className={`hidden min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium transition-colors duration-150 sm:inline-flex ${
                 pathname === '/glossary'
-                  ? 'bg-teal-50 text-teal-800'
-                  : 'text-slate-600 hover:bg-[var(--color-surface-subtle)] hover:text-slate-900'
+                  ? 'bg-[var(--color-accent-soft)] text-teal-900 ring-1 ring-[var(--color-accent-border)]'
+                  : 'text-slate-600 hover:bg-[var(--color-surface-subtle)] hover:text-slate-950'
               }`}
             >
-              <BookMarked className="h-4 w-4" aria-hidden="true" />
+              <BookMarked className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Glossary</span>
             </Link>
             <button
@@ -78,9 +78,9 @@ export function AppShell({ progress, children }: AppShellProps) {
               className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] px-3 py-2 text-xs font-medium text-slate-700 transition-colors duration-150 hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-subtle)] sm:min-h-[40px] sm:px-3.5 sm:text-sm"
               aria-label="Search chapters"
             >
-              <Search className="h-4 w-4 text-slate-500" aria-hidden="true" />
+              <Search className="h-4 w-4 text-slate-500" strokeWidth={1.75} aria-hidden="true" />
               <span className="hidden sm:inline">Search chapters...</span>
-              <kbd className="hidden rounded-md border border-[var(--color-border-strong)] bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-500 sm:inline">
+              <kbd className="hidden rounded border border-[var(--color-border-strong)] bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-500 sm:inline">
                 ⌘K
               </kbd>
             </button>
@@ -95,7 +95,7 @@ export function AppShell({ progress, children }: AppShellProps) {
 
         <main
           id="main-content"
-          className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-10 lg:px-10"
+          className="min-w-0 flex-1 px-4 py-7 sm:px-8 sm:py-10 lg:px-12"
         >
           {children}
         </main>

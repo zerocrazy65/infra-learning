@@ -31,7 +31,7 @@ export function ChapterPage({
 
   if (!chapter) {
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center shadow-xs">
+      <div className="mx-auto max-w-xl rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center">
         <h1 className="text-xl font-bold text-slate-950">Chapter not found</h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           The requested chapter route does not exist in this playbook.
@@ -40,7 +40,7 @@ export function ChapterPage({
           to="/"
           className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           <span>Back to Roadmap</span>
         </Link>
       </div>
@@ -53,32 +53,32 @@ export function ChapterPage({
   return (
     <div className="mx-auto flex max-w-5xl gap-10">
       <article className="min-w-0 max-w-[72ch] flex-1">
-        <header className="mb-8 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-2xs sm:p-7">
+        <header className="mb-8 border-b border-[var(--color-border)] pb-6">
           <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
-            <span className="rounded-md bg-slate-900 px-2 py-0.5 font-mono text-teal-300">
+            <span className="rounded-md bg-slate-900 px-2 py-0.5 font-mono tabular-nums text-teal-300">
               {chapter.id}
             </span>
             <span className="text-teal-800">{chapter.moduleTitle}</span>
-            <span className="text-slate-300">·</span>
-            <span className="inline-flex items-center gap-1 font-mono text-slate-600">
-              <Clock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+            <span className="text-slate-300" aria-hidden="true">/</span>
+            <span className="inline-flex items-center gap-1 font-mono tabular-nums text-slate-600">
+              <Clock className="h-3.5 w-3.5 text-slate-500" strokeWidth={1.75} aria-hidden="true" />
               {chapter.estimatedMinutes} min
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl sm:leading-tight">
+          <h1 className="text-2xl font-bold tracking-[-0.025em] text-slate-950 sm:text-3xl sm:leading-tight">
             {chapter.title}
           </h1>
           <p className="mt-2.5 text-base leading-[1.75] text-slate-600">
             {chapter.subtitle}
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-1.5 border-t border-[var(--color-border)] pt-4">
-            <Wrench className="mr-1 h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+          <div className="mt-5 flex flex-wrap items-center gap-1.5">
+            <Wrench className="mr-1 h-3.5 w-3.5 text-slate-500" strokeWidth={1.75} aria-hidden="true" />
             {chapter.tools.map((tool) => (
               <span
                 key={tool}
-                className="rounded-md border border-[var(--color-border)] bg-[var(--color-canvas)] px-2.5 py-0.5 font-mono text-xs font-medium text-slate-700"
+                className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-0.5 font-mono text-xs font-medium text-slate-700"
               >
                 {tool}
               </span>
@@ -105,13 +105,17 @@ export function ChapterPage({
           {prev ? (
             <Link
               to={prev.path}
-              className="group flex min-h-[76px] flex-col justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-all duration-150 hover:border-teal-400 hover:bg-[var(--color-accent-soft)]/50"
+              className="group flex min-h-[76px] flex-col justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors duration-150 hover:border-teal-500 hover:bg-[var(--color-accent-soft)]/50"
             >
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
+                <ArrowLeft
+                  className="motion-safe-transform h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
                 <span>Previous</span>
               </span>
-              <span className="mt-1 text-sm font-bold text-slate-900 group-hover:text-teal-900">
+              <span className="mt-1 text-sm font-bold text-slate-950 group-hover:text-teal-900">
                 {prev.id} · {prev.title}
               </span>
             </Link>
@@ -122,13 +126,17 @@ export function ChapterPage({
           {next && (
             <Link
               to={next.path}
-              className="group flex min-h-[76px] flex-col items-end justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-right transition-all duration-150 hover:border-teal-400 hover:bg-[var(--color-accent-soft)]/50"
+              className="group flex min-h-[76px] flex-col items-end justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-right transition-colors duration-150 hover:border-teal-500 hover:bg-[var(--color-accent-soft)]/50"
             >
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
                 <span>Next</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                <ArrowRight
+                  className="motion-safe-transform h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               </span>
-              <span className="mt-1 text-sm font-bold text-slate-900 group-hover:text-teal-900">
+              <span className="mt-1 text-sm font-bold text-slate-950 group-hover:text-teal-900">
                 {next.id} · {next.title}
               </span>
             </Link>

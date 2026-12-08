@@ -2,7 +2,7 @@ export function CacheAsideDiagram() {
   return (
     <figure
       data-testid="diagram-cache-aside"
-      className="my-7 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-xs"
+      className="my-7 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-canvas)] px-4 py-2.5 text-xs">
         <span className="font-mono font-semibold text-slate-800">

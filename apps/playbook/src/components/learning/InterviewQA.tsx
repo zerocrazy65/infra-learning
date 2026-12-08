@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, MessageSquareQuote } from 'lucide-react';
+import { ChevronDown, CircleHelp } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
@@ -26,7 +26,7 @@ export function InterviewQA({ items }: InterviewQAProps) {
         return (
           <div
             key={idx}
-            className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xs"
+            className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]"
           >
             <button
               type="button"
@@ -35,16 +35,18 @@ export function InterviewQA({ items }: InterviewQAProps) {
               className="flex min-h-[52px] w-full cursor-pointer items-start justify-between gap-3 px-4 py-4 text-left transition-colors duration-150 hover:bg-[var(--color-canvas)]"
             >
               <span className="flex items-start gap-2.5 text-sm font-semibold leading-relaxed text-slate-950">
-                <MessageSquareQuote
+                <CircleHelp
                   className="mt-0.5 h-4 w-4 shrink-0 text-teal-700"
+                  strokeWidth={1.75}
                   aria-hidden="true"
                 />
                 <span>{item.question}</span>
               </span>
               <ChevronDown
-                className={`mt-1 h-4 w-4 shrink-0 text-slate-500 transition-transform duration-150 ${
+                className={`motion-safe-transform mt-1 h-4 w-4 shrink-0 text-slate-500 transition-transform duration-150 ${
                   isOpen ? 'rotate-180 text-teal-700' : ''
                 }`}
+                strokeWidth={1.75}
                 aria-hidden="true"
               />
             </button>

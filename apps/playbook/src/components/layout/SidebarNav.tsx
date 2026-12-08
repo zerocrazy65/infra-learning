@@ -19,25 +19,27 @@ export function SidebarNav({ progress, onNavigate }: SidebarNavProps) {
         <Link
           to="/"
           onClick={onNavigate}
+          aria-current={pathname === '/' ? 'page' : undefined}
           className={`flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 py-2 font-medium transition-colors duration-150 ${
             pathname === '/'
               ? 'bg-[var(--color-accent-soft)] font-semibold text-teal-900 ring-1 ring-[var(--color-accent-border)]'
-              : 'text-slate-700 hover:bg-[var(--color-surface-subtle)] hover:text-slate-900'
+              : 'text-slate-700 hover:bg-[var(--color-surface-subtle)] hover:text-slate-950'
           }`}
         >
-          <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <Home className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span>Roadmap Home</span>
         </Link>
         <Link
           to="/glossary"
           onClick={onNavigate}
+          aria-current={pathname === '/glossary' ? 'page' : undefined}
           className={`flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 py-2 font-medium transition-colors duration-150 ${
             pathname === '/glossary'
               ? 'bg-[var(--color-accent-soft)] font-semibold text-teal-900 ring-1 ring-[var(--color-accent-border)]'
-              : 'text-slate-700 hover:bg-[var(--color-surface-subtle)] hover:text-slate-900'
+              : 'text-slate-700 hover:bg-[var(--color-surface-subtle)] hover:text-slate-950'
           }`}
         >
-          <BookMarked className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <BookMarked className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span>Glossary &amp; Cheat Sheet</span>
         </Link>
       </div>
@@ -45,7 +47,9 @@ export function SidebarNav({ progress, onNavigate }: SidebarNavProps) {
       {modules.map((mod) => (
         <div key={mod.id} className="space-y-1.5">
           <div className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            <span className="font-mono text-teal-700">{mod.id.split('-')[0]}</span>
+            <span className="font-mono tabular-nums text-teal-700">
+              {mod.id.split('-')[0]}
+            </span>
             <span className="mx-1.5 text-slate-300">/</span>
             <span>{mod.title}</span>
           </div>
@@ -68,13 +72,15 @@ export function SidebarNav({ progress, onNavigate }: SidebarNavProps) {
                     {isComplete ? (
                       <CheckCircle2
                         className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                        strokeWidth={1.75}
                         aria-label="Completed"
                       />
                     ) : (
                       <Circle
-                        className={`mt-1 h-3 w-3 shrink-0 ${
-                          active ? 'fill-teal-600 text-teal-600' : 'text-slate-300'
+                        className={`mt-1 h-3.5 w-3.5 shrink-0 ${
+                          active ? 'text-teal-700' : 'text-slate-300'
                         }`}
+                        strokeWidth={active ? 2.5 : 1.75}
                         aria-hidden="true"
                       />
                     )}

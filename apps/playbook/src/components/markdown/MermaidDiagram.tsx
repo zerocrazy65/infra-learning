@@ -60,7 +60,7 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
   }
 
   return (
-    <figure className="blueprint-canvas my-6 overflow-hidden rounded-2xl border border-[var(--color-border)] p-4 shadow-2xs sm:p-5">
+    <figure className="blueprint-canvas my-6 overflow-hidden rounded-xl border border-[var(--color-border)] p-4 sm:p-5">
       <div
         className="overflow-x-auto [&_svg]:mx-auto [&_svg]:max-w-full"
         dangerouslySetInnerHTML={{ __html: svg }}

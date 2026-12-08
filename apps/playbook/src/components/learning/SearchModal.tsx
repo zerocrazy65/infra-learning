@@ -46,7 +46,11 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2.5 border-b border-[var(--color-border)] px-4 py-3">
-          <Search className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+          <Search
+            className="h-4 w-4 shrink-0 text-teal-700"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
           <input
             ref={inputRef}
             type="text"
@@ -58,10 +62,10 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-[var(--color-surface-subtle)] hover:text-slate-900"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-[var(--color-surface-subtle)] hover:text-slate-950"
             aria-label="Close search"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
 
@@ -83,11 +87,12 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                 >
                   <BookOpen
                     className="mt-0.5 h-4 w-4 shrink-0 text-teal-700"
+                    strokeWidth={1.75}
                     aria-hidden="true"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-teal-800">
+                      <span className="font-mono text-xs font-semibold tabular-nums text-teal-800">
                         {chapter.id}
                       </span>
                       <span className="truncate text-sm font-semibold text-slate-950">

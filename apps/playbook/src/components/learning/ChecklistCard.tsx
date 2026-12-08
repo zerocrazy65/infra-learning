@@ -1,4 +1,4 @@
-import { CheckCircle2, ClipboardCheck } from 'lucide-react';
+import { CheckCircle2, ListChecks } from 'lucide-react';
 
 interface ChecklistCardProps {
   items: string[];
@@ -13,14 +13,14 @@ export function ChecklistCard({ items, checked, onToggle }: ChecklistCardProps) 
   return (
     <section
       aria-label="Chapter completion checklist"
-      className="my-10 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-xs sm:p-6"
+      className="my-10 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-3.5">
         <div className="flex items-center gap-2.5">
           {allDone ? (
-            <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+            <CheckCircle2 className="h-5 w-5 text-emerald-600" strokeWidth={1.75} aria-hidden="true" />
           ) : (
-            <ClipboardCheck className="h-5 w-5 text-teal-700" aria-hidden="true" />
+            <ListChecks className="h-5 w-5 text-teal-700" strokeWidth={1.75} aria-hidden="true" />
           )}
           <h2 className="text-base font-bold text-slate-950">
             Hands-On Build Checklist
@@ -28,7 +28,7 @@ export function ChecklistCard({ items, checked, onToggle }: ChecklistCardProps) 
         </div>
         <span
           aria-live="polite"
-          className={`rounded-full px-3 py-0.5 font-mono text-xs font-semibold ${
+          className={`rounded-full px-3 py-0.5 font-mono text-xs font-semibold tabular-nums ${
             allDone
               ? 'bg-emerald-100 text-emerald-900'
               : 'bg-[var(--color-surface-subtle)] text-slate-700'
@@ -43,12 +43,12 @@ export function ChecklistCard({ items, checked, onToggle }: ChecklistCardProps) 
           const isChecked = Boolean(checked[idx]);
           return (
             <li key={idx}>
-              <label className="flex min-h-[48px] cursor-pointer items-start gap-3 rounded-xl border border-[var(--color-border)]/70 bg-[var(--color-canvas)]/50 px-3.5 py-3 transition-colors duration-150 hover:border-teal-300 hover:bg-[var(--color-accent-soft)]/40">
+              <label className="flex min-h-[48px] cursor-pointer items-start gap-3 rounded-lg border border-[var(--color-border)]/80 bg-[var(--color-canvas)]/55 px-3.5 py-3 transition-colors duration-150 hover:border-teal-400 hover:bg-[var(--color-accent-soft)]/40">
                 <input
                   type="checkbox"
                   checked={isChecked}
                   onChange={() => onToggle(idx)}
-                  className="mt-1 h-4.5 w-4.5 shrink-0 cursor-pointer rounded border-slate-400 accent-teal-700"
+                  className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-400 accent-teal-700"
                 />
                 <span
                   className={`text-sm leading-[1.7] ${

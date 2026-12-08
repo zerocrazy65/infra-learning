@@ -151,7 +151,7 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
             );
           },
           table: ({ children }) => (
-            <div className="my-6 overflow-x-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xs">
+            <div className="my-6 overflow-x-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
               <table className="w-full min-w-[520px] border-collapse text-left text-sm">
                 {children}
               </table>
