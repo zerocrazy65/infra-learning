@@ -88,7 +88,7 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
             return (
               <h2
                 id={id}
-                className="mt-10 scroll-mt-24 border-b border-slate-200 pb-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl"
+                className="mt-11 scroll-mt-24 border-b border-[var(--color-border)] pb-2.5 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
               >
                 {children}
               </h2>
@@ -100,32 +100,35 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
             return (
               <h3
                 id={id}
-                className="mt-7 scroll-mt-24 text-lg font-semibold text-slate-900"
+                className="mt-7 scroll-mt-24 text-lg font-bold text-slate-900"
               >
                 {children}
               </h3>
             );
           },
           p: ({ children }) => (
-            <p className="text-[15.5px] leading-7 text-slate-700">{children}</p>
+            <p className="text-[16px] leading-[1.82] text-slate-700">{children}</p>
           ),
           ul: ({ children }) => (
-            <ul className="my-3 list-disc space-y-1.5 pl-5 text-[15.5px] leading-7 text-slate-700">
+            <ul className="my-3.5 list-disc space-y-2 pl-5 text-[16px] leading-[1.8] text-slate-700 marker:text-teal-700">
               {children}
             </ul>
           ),
           ol: ({ children }) => (
-            <ol className="my-3 list-decimal space-y-1.5 pl-5 text-[15.5px] leading-7 text-slate-700">
+            <ol className="my-3.5 list-decimal space-y-2 pl-5 text-[16px] leading-[1.8] text-slate-700 marker:font-mono marker:font-semibold marker:text-teal-800">
               {children}
             </ol>
           ),
           li: ({ children }) => <li className="pl-1">{children}</li>,
+          strong: ({ children }) => (
+            <strong className="font-semibold text-slate-950">{children}</strong>
+          ),
           a: ({ href, children }) => (
             <a
               href={href}
               target={href?.startsWith('http') ? '_blank' : undefined}
               rel={href?.startsWith('http') ? 'noreferrer noopener' : undefined}
-              className="font-medium text-sky-700 underline decoration-sky-300 underline-offset-2 hover:text-sky-900"
+              className="font-medium text-teal-800 underline decoration-teal-300 underline-offset-2 transition-colors hover:text-teal-950 hover:decoration-teal-600"
             >
               {children}
             </a>
@@ -142,30 +145,30 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
               );
             }
             return (
-              <blockquote className="my-4 border-l-4 border-slate-300 pl-4 italic text-slate-600">
+              <blockquote className="my-5 border-l-4 border-[var(--color-border-strong)] pl-4 italic text-slate-600">
                 {children}
               </blockquote>
             );
           },
           table: ({ children }) => (
-            <div className="my-5 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <div className="my-6 overflow-x-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xs">
               <table className="w-full min-w-[520px] border-collapse text-left text-sm">
                 {children}
               </table>
             </div>
           ),
           thead: ({ children }) => (
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <thead className="bg-[var(--color-canvas)] text-xs font-bold uppercase tracking-wider text-slate-600">
               {children}
             </thead>
           ),
           th: ({ children }) => (
-            <th className="border-b border-slate-200 px-3.5 py-2.5">
+            <th className="border-b border-[var(--color-border)] px-4 py-3">
               {children}
             </th>
           ),
           td: ({ children }) => (
-            <td className="border-b border-slate-100 px-3.5 py-2.5 align-top text-slate-700">
+            <td className="border-b border-[var(--color-border)]/60 px-4 py-3 align-top leading-relaxed text-slate-700">
               {children}
             </td>
           ),
@@ -177,7 +180,7 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
 
             if (!isBlock) {
               return (
-                <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[13px] text-slate-800">
+                <code className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-0.5 font-mono text-[13.5px] text-slate-900">
                   {children}
                 </code>
               );
@@ -195,10 +198,10 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
       </ReactMarkdown>
 
       {interviewHeading && interviewItems.length > 0 && (
-        <section className="mt-10">
+        <section className="mt-11">
           <h2
             id={nextHeadingId(interviewHeading)}
-            className="mb-4 scroll-mt-24 border-b border-slate-200 pb-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl"
+            className="mb-4 scroll-mt-24 border-b border-[var(--color-border)] pb-2.5 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
           >
             {interviewHeading}
           </h2>

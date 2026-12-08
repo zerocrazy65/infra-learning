@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { Layers, Menu, Search } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { BookMarked, Layers, Menu, Search } from 'lucide-react';
 import type { ProgressState } from '../../types/playbook';
 import { MobileDrawer } from './MobileDrawer';
 import { SidebarNav } from './SidebarNav';
@@ -14,6 +14,7 @@ interface AppShellProps {
 export function AppShell({ progress, children }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -27,50 +28,75 @@ export function AppShell({ progress, children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
+    <div className="min-h-dvh bg-[var(--color-canvas)] text-[var(--color-ink)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-teal-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Skip to main content
+      </a>
+
+      <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-surface)]/92 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 lg:hidden"
+              className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-700 transition-colors duration-150 hover:bg-[var(--color-surface-subtle)] lg:hidden"
               aria-label="Open navigation menu"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
             <Link
               to="/"
-              className="flex items-center gap-2.5 font-bold tracking-tight text-slate-900"
+              className="flex min-w-0 items-center gap-2.5 rounded-lg py-1 font-bold tracking-tight text-slate-900"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-sky-400">
-                <Layers className="h-4 w-4" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-teal-400 shadow-xs">
+                <Layers className="h-4.5 w-4.5" aria-hidden="true" />
               </span>
-              <span className="text-sm sm:text-base">Infra-Learning Playbook</span>
+              <span className="truncate text-sm sm:text-base">
+                Infra-Learning Playbook
+              </span>
             </Link>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 sm:px-3.5 sm:text-sm"
-            aria-label="Search chapters"
-          >
-            <Search className="h-4 w-4 text-slate-400" />
-            <span className="hidden sm:inline">Search chapters...</span>
-            <kbd className="hidden rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-500 sm:inline">
-              ⌘K
-            </kbd>
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/glossary"
+              className={`hidden min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium transition-colors duration-150 sm:inline-flex ${
+                pathname === '/glossary'
+                  ? 'bg-teal-50 text-teal-800'
+                  : 'text-slate-600 hover:bg-[var(--color-surface-subtle)] hover:text-slate-900'
+              }`}
+            >
+              <BookMarked className="h-4 w-4" aria-hidden="true" />
+              <span>Glossary</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] px-3 py-2 text-xs font-medium text-slate-700 transition-colors duration-150 hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-subtle)] sm:min-h-[40px] sm:px-3.5 sm:text-sm"
+              aria-label="Search chapters"
+            >
+              <Search className="h-4 w-4 text-slate-500" aria-hidden="true" />
+              <span className="hidden sm:inline">Search chapters...</span>
+              <kbd className="hidden rounded-md border border-[var(--color-border-strong)] bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-500 sm:inline">
+                ⌘K
+              </kbd>
+            </button>
+          </div>
         </div>
       </header>
 
       <div className="mx-auto flex max-w-[1440px]">
-        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-72 shrink-0 overflow-y-auto border-r border-slate-200 bg-white px-4 py-6 lg:block">
+        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-72 shrink-0 overflow-y-auto border-r border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-6 lg:block">
           <SidebarNav progress={progress} />
         </aside>
 
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-10">
+        <main
+          id="main-content"
+          className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-10 lg:px-10"
+        >
           {children}
         </main>
       </div>

@@ -26,26 +26,30 @@ export function InterviewQA({ items }: InterviewQAProps) {
         return (
           <div
             key={idx}
-            className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs"
+            className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xs"
           >
             <button
               type="button"
               onClick={() => toggle(idx)}
               aria-expanded={isOpen}
-              className="flex min-h-[48px] w-full items-start justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-slate-50"
+              className="flex min-h-[52px] w-full cursor-pointer items-start justify-between gap-3 px-4 py-4 text-left transition-colors duration-150 hover:bg-[var(--color-canvas)]"
             >
-              <span className="flex items-start gap-2.5 text-sm font-semibold text-slate-900">
-                <MessageSquareQuote className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
+              <span className="flex items-start gap-2.5 text-sm font-semibold leading-relaxed text-slate-950">
+                <MessageSquareQuote
+                  className="mt-0.5 h-4 w-4 shrink-0 text-teal-700"
+                  aria-hidden="true"
+                />
                 <span>{item.question}</span>
               </span>
               <ChevronDown
-                className={`mt-0.5 h-4 w-4 shrink-0 text-slate-400 transition-transform ${
-                  isOpen ? 'rotate-180 text-sky-600' : ''
+                className={`mt-1 h-4 w-4 shrink-0 text-slate-500 transition-transform duration-150 ${
+                  isOpen ? 'rotate-180 text-teal-700' : ''
                 }`}
+                aria-hidden="true"
               />
             </button>
             {isOpen && (
-              <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3.5 text-sm leading-relaxed text-slate-700 [&_code]:rounded [&_code]:bg-slate-200/70 [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs">
+              <div className="border-t border-[var(--color-border)] bg-[var(--color-canvas)]/80 px-4 py-4 text-sm leading-[1.8] text-slate-700 [&_code]:rounded [&_code]:border [&_code]:border-[var(--color-border)] [&_code]:bg-white [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs [&_code]:text-slate-900">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
                   {item.answer}
                 </ReactMarkdown>

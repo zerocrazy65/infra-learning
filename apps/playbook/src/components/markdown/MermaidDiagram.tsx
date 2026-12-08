@@ -20,9 +20,17 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
         if (!initialized) {
           mermaid.initialize({
             startOnLoad: false,
-            theme: 'neutral',
+            theme: 'base',
+            themeVariables: {
+              primaryColor: '#f0fdfa',
+              primaryBorderColor: '#0f766e',
+              primaryTextColor: '#111827',
+              lineColor: '#475569',
+              secondaryColor: '#f8f7f4',
+              tertiaryColor: '#ffffff',
+            },
             securityLevel: 'loose',
-            fontFamily: 'inherit',
+            fontFamily: 'IBM Plex Sans, IBM Plex Sans Thai, sans-serif',
           });
           initialized = true;
         }
@@ -52,7 +60,7 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
   }
 
   return (
-    <figure className="my-6 overflow-hidden rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+    <figure className="blueprint-canvas my-6 overflow-hidden rounded-2xl border border-[var(--color-border)] p-4 shadow-2xs sm:p-5">
       <div
         className="overflow-x-auto [&_svg]:mx-auto [&_svg]:max-w-full"
         dangerouslySetInnerHTML={{ __html: svg }}

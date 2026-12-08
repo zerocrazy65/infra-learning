@@ -63,33 +63,33 @@ export function CodeBlock({ code, language = 'text' }: CodeBlockProps) {
   }
 
   return (
-    <div className="my-5 overflow-hidden rounded-xl border border-slate-800 bg-slate-950 text-slate-100 shadow-sm">
-      <div className="flex items-center justify-between border-b border-slate-800/90 bg-slate-900/90 px-3.5 py-2 text-xs text-slate-300">
-        <span className="inline-flex items-center gap-1.5 font-mono uppercase tracking-wider text-slate-400">
-          <Terminal className="h-3.5 w-3.5 text-sky-400" />
-          {lang}
+    <div className="my-6 overflow-hidden rounded-2xl border border-slate-800 bg-[var(--color-code-bg)] text-slate-100 shadow-sm">
+      <div className="flex items-center justify-between border-b border-slate-800/90 bg-[var(--color-code-header)] px-4 py-2 text-xs text-slate-300">
+        <span className="inline-flex items-center gap-2 font-mono font-medium uppercase tracking-wider text-slate-400">
+          <Terminal className="h-3.5 w-3.5 text-teal-400" aria-hidden="true" />
+          <span>{lang}</span>
         </span>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md border border-slate-700/80 bg-slate-800/80 px-2.5 py-1 font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-700"
+          className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-3 py-1 font-medium text-slate-200 transition-colors duration-150 hover:border-teal-500/60 hover:bg-slate-700"
           aria-label="Copy code snippet"
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-emerald-400" />
+              <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
               <span className="text-emerald-300">Copied</span>
             </>
           ) : (
             <>
-              <Copy className="h-3.5 w-3.5" />
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Copy</span>
             </>
           )}
         </button>
       </div>
       <div className="overflow-x-auto">
-        <pre className="p-4 text-[13px] leading-relaxed">
+        <pre className="p-4 text-[13px] leading-[1.7] sm:text-[13.5px]">
           <code
             className="font-mono hljs"
             dangerouslySetInnerHTML={{ __html: highlightedHtml }}
