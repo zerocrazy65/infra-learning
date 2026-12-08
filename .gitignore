@@ -13,6 +13,7 @@ build/
 # OS & Logs
 .DS_Store
 *.log
+*.tsbuildinfo
 coverage/
 
 # Project-local third-party design skills (managed per phase 3.2 / 3.3)
