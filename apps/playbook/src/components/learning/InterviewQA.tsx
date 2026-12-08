@@ -51,7 +51,7 @@ export function InterviewQA({ items }: InterviewQAProps) {
               />
             </button>
             {isOpen && (
-              <div className="border-t border-[var(--color-border)] bg-[var(--color-canvas)]/80 px-4 py-4 text-sm leading-[1.8] text-slate-700 [&_code]:rounded [&_code]:border [&_code]:border-[var(--color-border)] [&_code]:bg-white [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs [&_code]:text-slate-900">
+              <div className="border-t border-[var(--color-border)] bg-[var(--color-canvas)]/80 px-4 py-4 text-sm leading-[1.8] text-slate-700 [&_code]:break-words [&_code]:[overflow-wrap:anywhere] [&_code]:rounded [&_code]:border [&_code]:border-[var(--color-border)] [&_code]:bg-white [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs [&_code]:text-slate-900">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
                   {item.answer}
                 </ReactMarkdown>

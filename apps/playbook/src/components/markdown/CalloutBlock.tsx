@@ -55,7 +55,7 @@ export function CalloutBlock({ variant, children }: CalloutBlockProps) {
         <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span>{style.label}</span>
       </div>
-      <div className="[&>p]:my-1 [&_code]:rounded [&_code]:bg-white/85 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs">
+      <div className="[&>p]:my-1 [&_code]:break-words [&_code]:[overflow-wrap:anywhere] [&_code]:rounded [&_code]:bg-white/85 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs">
         {children}
       </div>
     </aside>

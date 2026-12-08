@@ -180,7 +180,7 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({
 
             if (!isBlock) {
               return (
-                <code className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-0.5 font-mono text-[13.5px] text-slate-900">
+                <code className="break-words [overflow-wrap:anywhere] rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-0.5 font-mono text-[13.5px] text-slate-900">
                   {children}
                 </code>
               );

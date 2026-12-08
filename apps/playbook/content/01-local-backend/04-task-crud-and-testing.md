@@ -277,7 +277,7 @@ npm run typecheck && npm test
 ## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
 ### Q: What is an IDOR vulnerability and how did you prevent it in your Task API? (ช่องโหว่ IDOR คืออะไร และป้องกันใน Task API ยังไง)
-"IDOR (Insecure Direct Object Reference) คือช่องโหว่ที่ API ตรวจแค่ว่าผู้ใช้ล็อกอินแล้วหรือยัง แต่ลืมตรวจว่าข้อมูลนั้นเป็นของเข จริงไหม เราป้องกันโดยดึง `req.user.id` จาก JWT Cookie ที่ผ่านการตรวจสอบลายเซ็นเท่านั้น (ไม่รับจาก body) และใส่ `userId: req.user.id` ในทุก `findFirst`/`findMany` query เสมอ"
+"IDOR (Insecure Direct Object Reference) คือช่องโหว่ที่ API ตรวจแค่ว่าผู้ใช้ล็อกอินแล้วหรือยัง แต่ลืมตรวจว่าข้อมูลนั้นเป็นของเขาจริงไหม เราป้องกันโดยดึง `req.user.id` จาก JWT Cookie ที่ผ่านการตรวจสอบลายเซ็นเท่านั้น (ไม่รับจาก body) และใส่ `userId: req.user.id` ในทุก `findFirst`/`findMany` query เสมอ"
 
 ### Q: Why enforce a maximum `limit` (e.g. `50`) on paginated endpoints? (ทำไมต้องจำกัดเพดาน `limit` บน Pagination API)
 "ถ้าไม่กำหนดเพดาน `limit` ฝั่ง client หรือผู้ไม่หวังดีอาจยิง `?limit=1000000` ทำให้ฐานข้อมูลและ Node.js ต้องโหลดและแปลง JSON ขนาดมหึมาจนเกิด Out-of-Memory (OOM) บนคอนเทนเนอร์ Render ที่มี RAM 512 MB ได้"

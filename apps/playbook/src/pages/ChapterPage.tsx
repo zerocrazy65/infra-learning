@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Clock, Wrench } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, Clock, List, Wrench } from 'lucide-react';
 import { getAdjacentChapters, getChapterByRoute } from '../lib/content';
+import { setPageMeta } from '../lib/seo';
 import type { ProgressState } from '../types/playbook';
 import { DiagramRegistry } from '../components/diagrams/DiagramRegistry';
 import { MarkdownRenderer } from '../components/markdown/MarkdownRenderer';
@@ -25,7 +26,16 @@ export function ChapterPage({
   useEffect(() => {
     if (chapter) {
       onVisitChapter(chapter.path);
+      setPageMeta({
+        title: `${chapter.id} ${chapter.title} — Infra-Learning Playbook`,
+        description: chapter.subtitle,
+      });
       window.scrollTo({ top: 0 });
+    } else {
+      setPageMeta({
+        title: 'ไม่พบบทเรียน — Infra-Learning Playbook',
+        description: 'ไม่พบเส้นทางบทเรียนที่ต้องการในคู่มือ Infra-Learning Playbook',
+      });
     }
   }, [chapter, onVisitChapter]);
 
@@ -85,6 +95,32 @@ export function ChapterPage({
             ))}
           </div>
         </header>
+
+        {chapter.headings.length > 0 && (
+          <details className="mb-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] xl:hidden">
+            <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-slate-900">
+              <span className="inline-flex items-center gap-2">
+                <List className="h-4 w-4 text-teal-700" strokeWidth={1.75} aria-hidden="true" />
+                <span>สารบัญในบทนี้</span>
+              </span>
+              <ChevronDown className="h-4 w-4 text-slate-500" strokeWidth={1.75} aria-hidden="true" />
+            </summary>
+            <ul className="space-y-1 border-t border-[var(--color-border)] px-4 py-3 text-xs">
+              {chapter.headings.map((h) => (
+                <li key={h.id}>
+                  <a
+                    href={`#${h.id}`}
+                    className={`block py-1 text-slate-600 hover:text-teal-800 ${
+                      h.level === 3 ? 'pl-4' : 'font-medium text-slate-800'
+                    }`}
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
 
         {chapter.diagram && <DiagramRegistry diagram={chapter.diagram} />}
 

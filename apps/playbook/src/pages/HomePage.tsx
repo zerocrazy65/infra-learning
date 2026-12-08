@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -9,6 +10,7 @@ import {
 } from 'lucide-react';
 import { getAllChapters, getModules } from '../lib/content';
 import { getChapterCompletion } from '../lib/progress';
+import { setPageMeta } from '../lib/seo';
 import type { ProgressState } from '../types/playbook';
 import { ProgressBar } from '../components/learning/ProgressBar';
 
@@ -50,6 +52,14 @@ export function HomePage({ progress }: HomePageProps) {
 
   const resumeChapter =
     chapters.find((c) => c.path === progress.lastVisitedPath) ?? chapters[0];
+
+  useEffect(() => {
+    setPageMeta({
+      title: 'คู่มือสร้างระบบ — Infra-Learning Playbook',
+      description:
+        'คู่มือลงมือทำจริง Personal Task & File Tracker ครบ 7 โมดูล 20 บทเรียน พร้อมแผนภาพสถาปัตยกรรม 7 ภาพ และคลังคำถามสัมภาษณ์สาย Infra/DevOps',
+    });
+  }, []);
 
   return (
     <div className="mx-auto max-w-4xl space-y-12">
