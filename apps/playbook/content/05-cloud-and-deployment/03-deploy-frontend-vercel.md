@@ -1,40 +1,40 @@
 ---
 id: "05-03"
 module: "05-cloud-and-deployment"
-moduleTitle: "Cloud & Deployment"
+moduleTitle: "เชื่อมต่อ Cloud และ Deploy Production"
 order: 17
-title: "Deploying the Frontend SPA to Vercel & Custom Domain"
-subtitle: "Configure monorepo Root Directory, SPA rewrites, tasks.katapat.dev, and Same-Site cookies"
+title: "ดีพลอย Frontend SPA ขึ้น Vercel และผูกโดเมน tasks.katapat.dev"
+subtitle: "ตั้งค่า Monorepo Root Directory, SPA Rewrite, tasks.katapat.dev และ Same-Site Cookie"
 estimatedMinutes: 25
 difficulty: "beginner"
 tools: ["Vercel", "SPA Routing", "DNS CNAME", "CORS", "HttpOnly Cookie"]
 checklist:
-  - "Write apps/task-tracker/frontend/vercel.json with SPA fallback rewrite to /index.html"
-  - "Import repo into Vercel with Root Directory apps/task-tracker/frontend and VITE_API_URL=https://api.tasks.katapat.dev"
-  - "Attach custom domain tasks.katapat.dev via DNS CNAME and verify HTTPS"
-  - "Test full login, cookie persistence across refresh, task CRUD, and R2 upload on https://tasks.katapat.dev"
+  - "เขียน apps/task-tracker/frontend/vercel.json สำหรับ SPA fallback rewrite ไป /index.html"
+  - "นำเข้า Repo บน Vercel ด้วย Root Directory apps/task-tracker/frontend และ VITE_API_URL=https://api.tasks.katapat.dev"
+  - "ผูก Custom Domain tasks.katapat.dev ผ่าน DNS CNAME และยืนยัน HTTPS"
+  - "ทดสอบ Login, Refresh ยืนยัน Cookie, Task CRUD และอัปโหลดเข้า R2 บน https://tasks.katapat.dev"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-Deploying a Single-Page Application (React Router) to a static edge CDN like Vercel introduces two classic production traps:
-1. **Direct-URL 404s:** Refreshing `https://tasks.katapat.dev/login` asks Vercel's CDN for a literal file `/login`, returning `404 Not Found` unless `vercel.json` rewrites unknown paths to `/index.html`.
-2. **Cross-Domain Cookie & CORS Alignment:** Every URL—Vercel's `VITE_API_URL`, Render's `CORS_ORIGIN` + `COOKIE_DOMAIN`, and R2's Bucket CORS `AllowedOrigins`—must match the exact `https://tasks.katapat.dev` origin down to scheme and lack of trailing slash.
+การดีพลอย Single-Page Application (React Router) ขึ้น Static CDN อย่าง Vercel มีกับดักคลาสสิก 2 อย่าง:
+1. **กด Refresh แล้วเจอ 404:** การกดรีเฟรชที่ `https://tasks.katapat.dev/login` จะขอไฟล์ `/login` จาก CDN ตรง ๆ ซึ่งไม่มีอยู่จริง ต้องมี `vercel.json` ทำ Rewrite ส่งกลับไปที่ `/index.html`
+2. **ความสอดคล้องของ Origin ข้ามบริการ:** ทั้ง `VITE_API_URL` (Vercel), `CORS_ORIGIN` + `COOKIE_DOMAIN` (Render) และ `AllowedOrigins` (R2 Bucket CORS) ต้องสะกดตรงกับ `https://tasks.katapat.dev` ทุกตัวอักษรและไม่มี `/` ปิดท้าย
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
-- **Vercel Edge CDN:** Builds your Vite bundle (`npm run build` → `dist/`) and distributes immutable hashed JS/CSS assets globally with automatic HTTPS.
-- **`vercel.json` SPA Rewrite:** Routes client-side paths (`/login`, `/register`) back to `index.html` so React Router handles them.
-- **Same-Site Subdomain Cookie Alignment:**
+- **Vercel Edge CDN:** สั่ง `npm run build` แล้วกระจายไฟล์ Static JS/CSS ที่มีแฮชไปยัง Edge ทั่วโลกพร้อม HTTPS อัตโนมัติ
+- **`vercel.json` SPA Rewrite:** พาทุกเส้นทาง Client-side (`/login`, `/register`) กลับไปให้ `index.html` และ React Router จัดการ
+- **Same-Site Subdomain Cookie:**
   - Frontend: `https://tasks.katapat.dev`
   - Backend: `https://api.tasks.katapat.dev`
   - Cookie: `Domain=.katapat.dev; Path=/; HttpOnly; Secure; SameSite=Lax`
-  - Browser treats `tasks.katapat.dev` → `api.tasks.katapat.dev` as **Same-Site**!
-- **Fallback Option (Before Custom Domain DNS Is Ready):** If you ever test on Vercel's default `*.vercel.app` URL before connecting `tasks.katapat.dev`, you can proxy `/api/*` directly through `vercel.json` rewrites (`{ "source": "/api/(.*)", "destination": "https://<your-render>.onrender.com/api/$1" }`) with `VITE_API_URL=""` and empty `COOKIE_DOMAIN` so cookies remain strictly Same-Origin!
+  - เบราว์เซอร์จัดเป็น **Same-Site** จึงส่ง `HttpOnly` Cookie ผ่านได้ทุกเบราว์เซอร์ (รวม Safari/iOS)!
+- **ทางเลือกสำรอง (ก่อนผูกโดเมนจริง):** หากต้องการทดสอบบนโดเมน `*.vercel.app` ก่อนตั้ง DNS สามารถเพิ่มกฎ Proxy ใน `vercel.json` (`{ "source": "/api/(.*)", "destination": "https://<your-render>.onrender.com/api/$1" }`) คู่กับ `VITE_API_URL=""` และเว้น `COOKIE_DOMAIN` ว่างไว้เพื่อให้คุกกี้เป็น Same-Origin 100%
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### 1. Create `apps/task-tracker/frontend/vercel.json`
+### 1. สร้าง `apps/task-tracker/frontend/vercel.json`
 
 ```json
 {
@@ -47,53 +47,53 @@ Deploying a Single-Page Application (React Router) to a static edge CDN like Ver
 }
 ```
 
-*(Note: If you ever use the optional `/api/*` Vercel proxy fallback without a custom domain, put the `/api/(.*)` rewrite rule **above** `/(.*)` so API calls match first!)*
+*(หมายเหตุ: หากใช้ทางเลือกสำรอง Vercel `/api/*` proxy ให้วางกฎ `/api/(.*)` ไว้ **ด้านบน** `/(.*)` เสมอ!)*
 
-### 2. Import Project on Vercel
+### 2. Import โปรเจกต์บน Vercel
 
-1. Go to [Vercel Dashboard](https://vercel.com/new) → **Import Git Repository** → select `infra-learning`.
-2. Configure Build Settings:
+1. เข้า [Vercel Dashboard](https://vercel.com/new) → **Import Git Repository** → เลือก `infra-learning`
+2. ตั้งค่า Build Settings:
    - **Project Name:** `task-tracker`
    - **Framework Preset:** `Vite`
    - **Root Directory:** `apps/task-tracker/frontend`
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
-3. Add Environment Variable (Production):
+3. เพิ่ม Environment Variable (Production):
    - `VITE_API_URL` = `https://api.tasks.katapat.dev`
-4. Click **Deploy**.
+4. กด **Deploy**
 
-### 3. Attach Custom Domain (`tasks.katapat.dev`)
+### 3. ผูก Custom Domain (`tasks.katapat.dev`)
 
-1. In Vercel Project → **Settings → Domains** → add `tasks.katapat.dev`.
-2. Add the requested **CNAME** record in your DNS provider for `katapat.dev`:
+1. ในโปรเจกต์ Vercel → **Settings → Domains** → เพิ่ม `tasks.katapat.dev`
+2. เพิ่มเรคอร์ด **CNAME** ใน DNS ของ `katapat.dev`:
    - **Type:** `CNAME`
    - **Name:** `tasks`
    - **Target:** `cname.vercel-dns.com`
-3. Wait ~1 minute for Vercel to verify DNS and issue HTTPS.
+3. รอประมาณ 1 นาทีจนสถานะ DNS และ HTTPS ขึ้น Valid
 
-### 4. Bonus: Deploy Your Playbook Too (`playbook.katapat.dev`)
+### 4. โบนัส: ดีพลอยเว็บคู่มือนี้ขึ้น `playbook.katapat.dev` ได้ด้วย!
 
-Because `apps/playbook/vercel.json` is already pre-configured, you can optionally import the same repo a second time on Vercel with Root Directory `apps/playbook` and domain `playbook.katapat.dev` to read this Playbook on your phone anywhere!
+เพราะเราเตรียม `apps/playbook/vercel.json` ไว้เรียบร้อยแล้ว คุณสามารถ Import Repo เดิมอีกครั้งบน Vercel โดยชี้ Root Directory ไปที่ `apps/playbook` แล้วผูก `playbook.katapat.dev` เพื่อเปิดอ่านคู่มือนี้บนมือถือได้ทุกที่!
 
-## Verification Checkpoint
+## จุดตรวจสอบก่อนไปต่อ
 
-Open `https://tasks.katapat.dev` in a clean private/incognito browser window (including Safari or mobile):
-1. Register a user and refresh on `/` and `/login` → zero 404s, session persists via `HttpOnly` cookie.
-2. Create a task, attach an image and a PDF → verify direct `PUT` to Cloudflare R2 returns `200 OK` in DevTools Network tab.
-3. Reload the page and click an attachment → verify Presigned `GET` opens the private file cleanly.
+เปิด `https://tasks.katapat.dev` ในหน้าต่าง Incognito/Private (ทดสอบทั้ง Chrome และ Safari/มือถือ):
+1. สมัครสมาชิกแล้วลองกด Refresh ที่ `/` และ `/login` → ไม่มี 404 และ Session ยังคงอยู่ผ่าน `HttpOnly` Cookie
+2. สร้าง Task แล้วแนบรูปและ PDF → เปิด DevTools Network tab ยืนยันว่ายิง `PUT` ตรงเข้า Cloudflare R2 ได้ `200 OK`
+3. โหลดหน้าใหม่แล้วกดดูไฟล์แนบ → ยืนยันว่า Presigned `GET` เปิดไฟล์ส่วนตัวได้สำเร็จ
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **Trailing slash in `CORS_ORIGIN` or `VITE_API_URL`:** `https://tasks.katapat.dev/` (with trailing slash) does **not** match the browser `Origin: https://tasks.katapat.dev` header and causes CORS rejection. Never put a trailing slash in `CORS_ORIGIN`.
+> **ใส่ `/` ปิดท้ายใน `CORS_ORIGIN`:** ค่า `https://tasks.katapat.dev/` (มี slash ท้าย) จะไม่ตรงกับ Header `Origin: https://tasks.katapat.dev` ของเบราว์เซอร์ ทำให้ติด CORS ทันที ห้ามใส่ `/` ปิดท้ายใน `CORS_ORIGIN`
 
 > [!WARNING]
-> **Preview deployments (`*.vercel.app`) won't share `.katapat.dev` cookies:** That is expected security behavior! Test full cookie auth on `https://tasks.katapat.dev` (or add the `/api/*` rewrite fallback for preview branches).
+> **ลิงก์ Preview (`*.vercel.app`) จะไม่แชร์คุกกี้ `.katapat.dev`:** นี่คือพฤติกรรมความปลอดภัยที่ถูกต้อง ให้ทดสอบ Auth เต็มระบบบน `https://tasks.katapat.dev` (หรือเปิดใช้กฎ `/api/*` rewrite สำหรับ Preview branch)
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: Why does refreshing `/login` on a React SPA return 404 on static hosts unless you configure a rewrite rule?
-"React Router performs client-side routing via the browser History API. When you navigate internally, React intercepts the click. When you press Refresh on `/login`, the browser sends a real `GET /login` request to Vercel's CDN. Without a fallback rewrite (`/(.*) -> /index.html`), the CDN looks for a physical `/login` file, doesn't find one, and returns 404."
+### Q: Why does refreshing `/login` on a React SPA return 404 on static hosting without a rewrite rule? (ทำไมกด Refresh บน `/login` ของ React SPA แล้วขึ้น 404 ถ้าไม่ตั้ง Rewrite)
+"React Router จัดการเส้นทางฝั่ง Client ผ่าน Browser History API ตอนคลิกภายในเว็บ React เป็นคนสลับหน้าเอง แต่เมื่อกด Refresh บน `/login` เบราว์เซอร์จะยิง `GET /login` ไปขอไฟล์จริงจาก CDN เมื่อไม่มีไฟล์นั้นอยู่จึงตอบ 404 เราจึงต้องตั้ง fallback rewrite (`/(.*) -> /index.html`) ให้ส่งหน้าหลักกลับไปเพื่อให้ React Router ทำงานต่อ"
 
-### Q: How did you avoid third-party cookie blocking between your Vercel frontend and Render backend?
-"Browsers treat `*.vercel.app` and `*.onrender.com` as separate eTLD+1 sites and block cross-site cookies under Safari ITP and Chrome privacy settings. By mapping our custom domain subdomains `tasks.katapat.dev` (Vercel) and `api.tasks.katapat.dev` (Render) under the same root domain `katapat.dev`, browsers classify API requests as **Same-Site**, allowing `HttpOnly; Secure; SameSite=Lax; Domain=.katapat.dev` cookies reliably everywhere."
+### Q: How did you avoid third-party cookie blocking between Vercel and Render? (แก้ปัญหาเบราว์เซอร์บล็อก Third-party Cookie ระหว่าง Vercel กับ Render ยังไง)
+"เบราว์เซอร์มอง `*.vercel.app` กับ `*.onrender.com` เป็นคนละ Site และบล็อก Cross-site Cookie (เช่น Safari ITP) เราแก้ด้วยการผูกซับโดเมนใต้โดเมนหลักเดียวกันคือ `tasks.katapat.dev` (Vercel) และ `api.tasks.katapat.dev` (Render) ทำให้เบราว์เซอร์จัดเป็น **Same-Site** และยอมส่ง `HttpOnly; Secure; SameSite=Lax; Domain=.katapat.dev` Cookie ได้อย่างเสถียรทุกเบราว์เซอร์"

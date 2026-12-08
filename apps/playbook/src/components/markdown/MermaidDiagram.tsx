@@ -42,7 +42,7 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
       })
       .catch(() => {
         if (active) {
-          setError('Unable to render Mermaid diagram.');
+          setError('ไม่สามารถแสดงผลแผนภาพ Mermaid ได้');
         }
       });
 

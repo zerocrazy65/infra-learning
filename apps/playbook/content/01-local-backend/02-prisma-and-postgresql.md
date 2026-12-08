@@ -1,38 +1,36 @@
 ---
 id: "01-02"
 module: "01-local-backend"
-moduleTitle: "Local Backend API"
+moduleTitle: "สร้าง Local Backend API"
 order: 5
-title: "PostgreSQL & Prisma Schema Design"
-subtitle: "Model User, Task, and Attachment with safe migrations and connection pooling"
+title: "ออกแบบฐานข้อมูล PostgreSQL และ Prisma Migrations"
+subtitle: "สร้างโมเดล User, Task, Attachment พร้อม Migration ที่ปลอดภัยและรองรับ Neon Pooler"
 estimatedMinutes: 30
 difficulty: "beginner"
 tools: ["PostgreSQL", "Prisma", "Docker", "SQL Migrations"]
 checklist:
-  - "Start a local PostgreSQL 16 container for development"
-  - "Define User, Task, and Attachment models + enums in prisma/schema.prisma"
-  - "Run npx prisma migrate dev --name init_schema and inspect the generated SQL"
-  - "Create Prisma singleton client (src/config/prisma.ts) and idempotent seed.ts"
+  - "รันคอนเทนเนอร์ PostgreSQL 16 ในเครื่องสำหรับการพัฒนา"
+  - "ออกแบบโมเดล User, Task, Attachment และ Enum ใน prisma/schema.prisma"
+  - "รัน npx prisma migrate dev --name init_schema และเปิดอ่านไฟล์ SQL ที่สร้างขึ้น"
+  - "สร้าง Prisma singleton client (src/config/prisma.ts) และไฟล์ seed.ts"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-Your database schema is the foundation of the entire application. Getting foreign keys, cascade deletes, indexes, and migration workflow right early saves painful production data fixes later—and knowing the difference between `prisma migrate dev` and `prisma migrate deploy` (plus why Neon needs both `DATABASE_URL` and `DIRECT_URL`) is a classic backend interview filter.
+Database Schema คือกระดูกสันหลังของระบบ การวาง Foreign Key, Cascade Delete, Index และลำดับ Migration ให้ถูกต้องตั้งแต่ต้นช่วยลดความเสี่ยงข้อมูลพังบน Production และความเข้าใจเรื่อง `prisma migrate dev` ต่างจาก `prisma migrate deploy` รวมถึงเหตุผลที่ Neon ต้องใช้ทั้ง `DATABASE_URL` และ `DIRECT_URL` เป็นคำถามสัมภาษณ์ Backend ที่เจอบ่อยมาก
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
-- **Relational Schema (`User` → `Task` → `Attachment`):**
-  - One `User` owns many `Task`s.
-  - One `Task` owns many `Attachment`s (multiple images/PDFs per task).
-  - `onDelete: Cascade` ensures deleting a task automatically removes its `Attachment` rows (and our service also cleans up S3 objects).
-- **`DATABASE_URL` vs `DIRECT_URL`:** In production on Neon, runtime traffic flows through a **PgBouncer connection pooler** (`DATABASE_URL`), while Prisma schema migrations require a **direct unpooled TCP connection** (`DIRECT_URL`). Declaring both in `schema.prisma` right now makes Module 05 cloud cutover effortless.
-- **Indexes:** Adding `@@index([userId, status])` makes filtered user task queries fast without full table scans.
+- **ความสัมพันธ์ของข้อมูล (`User` → `Task` → `Attachment`):**
+  - `User` 1 คนมีได้หลาย `Task`
+  - `Task` 1 งานแนบได้หลาย `Attachment` (ทั้งรูปและ PDF)
+  - `onDelete: Cascade` ทำให้เมื่อลบ Task แถวใน `Attachment` จะถูกลบตามอัตโนมัติ (โดย Service ของเราจะตามลบไฟล์บน S3 ด้วย)
+- **`DATABASE_URL` กับ `DIRECT_URL`:** บน Neon ทราฟฟิกปกติจะวิ่งผ่าน **PgBouncer Connection Pooler** (`DATABASE_URL`) แต่คำสั่ง Prisma Migration ต้องใช้การเชื่อมต่อตรงแบบไม่ผ่าน Pooler (`DIRECT_URL`) การประกาศไว้ทั้งคู่ใน `schema.prisma` ตั้งแต่ตอนนี้ทำให้ตอนขึ้นคลาวด์ในโมดูล 05 ลื่นไหลทันที
+- **Indexes:** การใส่ `@@index([userId, status])` ช่วยให้การกรองรายการงานของผู้ใช้เร็วขึ้นมากโดยไม่ต้องสแกนทั้งตาราง
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### 1. Run Local PostgreSQL 16 via Docker
-
-Before we build the full 6-service Compose file in Module 04, spin up PostgreSQL quickly for Module 01 development:
+### 1. รัน PostgreSQL 16 ชั่วคราวด้วย Docker
 
 ```bash
 docker run -d \
@@ -44,7 +42,7 @@ docker run -d \
   postgres:16-alpine
 ```
 
-### 2. Author `apps/task-tracker/backend/prisma/schema.prisma`
+### 2. เขียน `apps/task-tracker/backend/prisma/schema.prisma`
 
 ```prisma
 generator client {
@@ -110,7 +108,7 @@ model Attachment {
 }
 ```
 
-### 3. Generate & Apply Initial Migration
+### 3. สร้างและรัน Migration แรก
 
 ```bash
 cd apps/task-tracker/backend
@@ -118,9 +116,9 @@ npx prisma migrate dev --name init_schema
 npx prisma generate
 ```
 
-Inspect the SQL file created under `prisma/migrations/<timestamp>_init_schema/migration.sql`—always read generated SQL so you understand what runs against PostgreSQL.
+ลองเปิดอ่านไฟล์ `prisma/migrations/<timestamp>_init_schema/migration.sql` ทุกครั้งเพื่อให้เห็นคำสั่ง SQL จริงที่ Prisma รันลง PostgreSQL
 
-### 4. Create the Prisma Singleton (`src/config/prisma.ts`)
+### 4. สร้าง Prisma Singleton (`src/config/prisma.ts`)
 
 ```ts
 import { PrismaClient } from '@prisma/client';
@@ -138,7 +136,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 ```
 
-### 5. Write an Idempotent Seed Script (`prisma/seed.ts`)
+### 5. สร้างสคริปต์ข้อมูลตัวอย่าง (`prisma/seed.ts`)
 
 ```ts
 import bcrypt from 'bcryptjs';
@@ -178,38 +176,33 @@ async function main() {
   });
 }
 
-main()
-  .finally(() => prisma.$disconnect());
+main().finally(() => prisma.$disconnect());
 ```
 
-Run the seed script:
+รัน seed ด้วย `npx tsx prisma/seed.ts`
 
-```bash
-npx tsx prisma/seed.ts
-```
+## จุดตรวจสอบก่อนไปต่อ
 
-## Verification Checkpoint
-
-Open Prisma Studio or query PostgreSQL directly to confirm tables and seed data exist:
+เช็กตารางจริงในคอนเทนเนอร์ PostgreSQL:
 
 ```bash
 docker exec -it task-tracker-pg psql -U postgres -d task_tracker -c "\dt"
 ```
 
-Expected: Lists `"User"`, `"Task"`, `"Attachment"`, and `"_prisma_migrations"`.
+ผลลัพธ์ที่คาดหวัง: แสดงตาราง `"User"`, `"Task"`, `"Attachment"` และ `"_prisma_migrations"`
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **Running `prisma migrate dev` in Production:** Never run `migrate dev` on Render/production—it is interactive and can prompt to reset/wipe the database if drift is detected. Production **always** uses `npx prisma migrate deploy`.
+> **ห้ามรัน `prisma migrate dev` บน Production:** คำสั่งนี้เป็นโหมดโต้ตอบและอาจสั่ง reset ล้างฐานข้อมูลได้หาก schema drift บน Production ต้องใช้ `npx prisma migrate deploy` เท่านั้น
 
 > [!TIP]
-> **Why store `objectKey` instead of a full public URL in `Attachment`?** Because our bucket is private and we may switch providers (MinIO → R2 → Supabase). Storing the relative key (e.g., `users/<userId>/tasks/<taskId>/<uuid>.pdf`) lets the backend dynamically sign fresh Presigned GET URLs for whichever S3 endpoint is configured in `.env`.
+> **ทำไมเก็บ `objectKey` แทน URL เต็มในตาราง `Attachment`?** เพราะ Bucket ของเราเป็น Private และสามารถสลับผู้ให้บริการ (MinIO → R2 → Supabase) ได้ การเก็บแค่ key (`users/<userId>/tasks/<taskId>/<uuid>.pdf`) ทำให้ Backend ออก Presigned GET URL ใหม่ได้เสมอตาม Endpoint ใน `.env`
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: What is the difference between `prisma migrate dev` and `prisma migrate deploy`?
-"`prisma migrate dev` is for local development: it compares `schema.prisma` to the database, generates a new SQL migration file, applies it, and may reset a shadowed dev database if history drifts. `prisma migrate deploy` is non-interactive and safe for CI/CD and production: it only applies committed SQL migration files that have not yet run, without ever resetting data."
+### Q: What is the difference between `prisma migrate dev` and `prisma migrate deploy`? (`migrate dev` ต่างจาก `migrate deploy` ยังไง)
+"`prisma migrate dev` ใช้เฉพาะตอนพัฒนาในเครื่องเพื่อสร้างไฟล์ SQL migration ใหม่และอาจ reset ฐานข้อมูลจำลองหากประวัติไม่ตรงกัน ส่วน `prisma migrate deploy` ใช้ใน CI/CD และ Production เพราะทำงานแบบ non-interactive รันเฉพาะไฟล์ migration ที่ commit ไว้แล้วโดยไม่แตะหรือล้างข้อมูลจริง"
 
-### Q: Why does Serverless PostgreSQL (like Neon) need both a pooled `DATABASE_URL` and a direct `DIRECT_URL`?
-"PostgreSQL opens an OS process per TCP connection, so bursts of requests can exhaust connection limits. A connection pooler (PgBouncer) multiplexes many app requests over fewer DB connections for normal runtime queries, but transaction-mode poolers don't support session-level DDL advisory locks that Prisma migrations require—hence migrations use `DIRECT_URL`."
+### Q: Why does Serverless PostgreSQL (like Neon) require both `DATABASE_URL` and `DIRECT_URL`? (ทำไม Neon ต้องใช้ทั้ง Pooled URL และ Direct URL)
+"PostgreSQL สร้าง OS process แยกต่อ 1 TCP connection หาก Request พุ่งพร้อมกันอาจชนเพดาน Connection limit จึงต้องใช้ PgBouncer (`DATABASE_URL`) รวมการเชื่อมต่อสำหรับ query ปกติ แต่ Transaction Pooler ไม่รองรับ session-level advisory lock ที่ Prisma ใช้ตอนรัน Migration จึงต้องแยก `DIRECT_URL` สำหรับ DDL migration"

@@ -9,11 +9,11 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
 
   return (
     <aside
-      aria-label="On this page"
+      aria-label="หัวข้อในหน้านี้"
       className="sticky top-24 hidden w-56 shrink-0 self-start xl:block"
     >
       <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-        On this page
+        หัวข้อในหน้านี้
       </p>
       <ul className="space-y-1.5 border-l border-[var(--color-border)] text-xs">
         {headings.map((heading) => (

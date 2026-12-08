@@ -49,7 +49,7 @@ export function MultiStageDockerDiagram() {
         </svg>
       </div>
       <figcaption className="border-t border-[var(--color-border)] bg-[var(--color-canvas)] px-4 py-2.5 text-center text-xs leading-relaxed text-slate-600">
-        Multi-stage builds keep compilers out of production images, speed up deploys, and drop root privileges.
+        Multi-stage build แยกคอมไพเลอร์ออกจาก runtime image ทำให้ขนาด image เล็กลงมาก ดีพลอยไวขึ้น และรันด้วย non-root user
       </figcaption>
     </figure>
   );

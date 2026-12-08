@@ -16,10 +16,19 @@ interface HomePageProps {
   progress: ProgressState;
 }
 
-const DIFFICULTY_BADGE: Record<string, string> = {
-  beginner: 'bg-emerald-50 text-emerald-900 border-emerald-200',
-  intermediate: 'bg-teal-50 text-teal-900 border-teal-200',
-  advanced: 'bg-amber-50 text-amber-950 border-amber-200',
+const DIFFICULTY_META: Record<string, { label: string; style: string }> = {
+  beginner: {
+    label: 'พื้นฐาน',
+    style: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+  },
+  intermediate: {
+    label: 'ระดับกลาง',
+    style: 'bg-teal-50 text-teal-900 border-teal-200',
+  },
+  advanced: {
+    label: 'เจาะลึก',
+    style: 'bg-amber-50 text-amber-950 border-amber-200',
+  },
 };
 
 export function HomePage({ progress }: HomePageProps) {
@@ -45,40 +54,40 @@ export function HomePage({ progress }: HomePageProps) {
   return (
     <div className="mx-auto max-w-4xl space-y-12">
       <header className="border-b border-[var(--color-border)] pb-8">
-        <h1 className="text-2xl font-bold tracking-[-0.025em] text-slate-950 sm:text-4xl sm:leading-[1.15]">
-          Personal Task &amp; File Tracker — End-to-End Infra Playbook
+        <h1 className="text-2xl font-bold tracking-[-0.02em] text-slate-950 sm:text-4xl sm:leading-[1.2]">
+          คู่มือสร้าง Personal Task &amp; File Tracker ตั้งแต่ต้นจนจบ
         </h1>
-        <p className="mt-3.5 max-w-[68ch] text-base leading-[1.8] text-slate-600">
-          Your personal 100% free-tier engineering handbook for{' '}
+        <p className="mt-3.5 max-w-[68ch] text-base leading-[1.82] text-slate-600">
+          คู่มือลงมือทำจริงสาย Infrastructure, DevOps และ Cloud Deployment ด้วยบริการ{' '}
+          <strong className="font-semibold text-slate-900">Free-Tier 100%</strong> คู่กับโดเมน{' '}
           <code className="rounded border border-[var(--color-border)] bg-[var(--color-surface)] px-1.5 py-0.5 font-mono text-[13.5px] text-slate-900">
             *.katapat.dev
           </code>{' '}
-          — covering Express + Prisma, HttpOnly Cookie Auth, S3 Presigned URLs,
-          Redis Cache-Aside, Multi-Stage Docker, Nginx Reverse Proxy,
-          Neon/Upstash/R2, Vercel/Render deployment, GitHub Actions CI, and
-          interview readiness.
+          ครอบคลุม Express + Prisma, HttpOnly Cookie Auth, S3 Presigned URLs, Redis
+          Cache-Aside, Multi-Stage Docker, Nginx Reverse Proxy, Neon/Upstash/R2,
+          Vercel/Render, GitHub Actions CI และคลังคำถามสัมภาษณ์
         </p>
 
         <dl className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm text-slate-700">
           <div className="inline-flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-teal-700" strokeWidth={1.75} aria-hidden="true" />
-            <dt className="sr-only">Curriculum size</dt>
+            <dt className="sr-only">จำนวนบทเรียน</dt>
             <dd className="font-mono tabular-nums font-semibold text-slate-950">
-              7 modules · 20 chapters
+              7 โมดูล · 20 บทเรียน
             </dd>
           </div>
           <div className="inline-flex items-center gap-2">
             <Clock className="h-4 w-4 text-teal-700" strokeWidth={1.75} aria-hidden="true" />
-            <dt className="sr-only">Estimated study time</dt>
+            <dt className="sr-only">เวลาเรียนโดยประมาณ</dt>
             <dd className="font-mono tabular-nums font-semibold text-slate-950">
-              ~{Math.round(totalMinutes / 60)}h hands-on
+              ~{Math.round(totalMinutes / 60)} ชม. ลงมือทำจริง
             </dd>
           </div>
           <div className="inline-flex items-center gap-2">
             <Network className="h-4 w-4 text-teal-700" strokeWidth={1.75} aria-hidden="true" />
-            <dt className="sr-only">Architecture diagrams</dt>
+            <dt className="sr-only">ภาพประกอบสถาปัตยกรรม</dt>
             <dd className="font-mono tabular-nums font-semibold text-slate-950">
-              7 architecture diagrams
+              7 แผนภาพสถาปัตยกรรม
             </dd>
           </div>
         </dl>
@@ -87,12 +96,12 @@ export function HomePage({ progress }: HomePageProps) {
           <ProgressBar
             completed={completedChapters}
             total={chapters.length}
-            label="Chapters completed"
+            label="บทเรียนที่ทำครบแล้ว"
           />
           <ProgressBar
             completed={completedChecklistItems}
             total={totalChecklistItems}
-            label="Hands-on checklist items"
+            label="รายการเช็กลิสต์ลงมือทำ"
           />
         </div>
 
@@ -104,8 +113,8 @@ export function HomePage({ progress }: HomePageProps) {
             >
               <span>
                 {progress.lastVisitedPath
-                  ? 'Continue Reading'
-                  : 'Start Chapter 00-01'}
+                  ? 'อ่านต่อจากบทล่าสุด'
+                  : 'เริ่มเรียนบทที่ 00-01'}
               </span>
               <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </Link>
@@ -115,18 +124,18 @@ export function HomePage({ progress }: HomePageProps) {
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-5 py-2.5 text-sm font-semibold text-slate-800 transition-colors duration-150 hover:bg-[var(--color-surface-subtle)]"
           >
             <BookMarked className="h-4 w-4 text-teal-700" strokeWidth={1.75} aria-hidden="true" />
-            <span>Glossary &amp; Ports</span>
+            <span>เปิดคลังคำศัพท์ &amp; พอร์ต</span>
           </Link>
         </div>
       </header>
 
-      <section className="space-y-9" aria-label="Curriculum roadmap">
+      <section className="space-y-9" aria-label="แผนผังหลักสูตรทั้งหมด">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-bold tracking-[-0.02em] text-slate-950 sm:text-xl">
-            Curriculum Roadmap
+          <h2 className="text-lg font-bold tracking-[-0.015em] text-slate-950 sm:text-xl">
+            แผนผังการเรียนรู้ (Curriculum Roadmap)
           </h2>
           <span className="font-mono text-xs text-slate-500">
-            Build sequentially 00 → 06
+            ทำตามลำดับ 00 → 06
           </span>
         </div>
 
@@ -145,13 +154,17 @@ export function HomePage({ progress }: HomePageProps) {
                     <span>{mod.title}</span>
                   </h3>
                   <span className="font-mono text-xs tabular-nums text-slate-600">
-                    {modDone}/{mod.chapters.length} done
+                    {modDone}/{mod.chapters.length} บท
                   </span>
                 </div>
 
                 <div className="grid gap-3.5 sm:grid-cols-2">
                   {mod.chapters.map((chapter) => {
                     const status = getChapterCompletion(progress, chapter);
+                    const diff = DIFFICULTY_META[chapter.difficulty] ?? {
+                      label: chapter.difficulty,
+                      style: 'bg-slate-100 text-slate-700 border-slate-200',
+                    };
                     return (
                       <Link
                         key={chapter.id}
@@ -165,23 +178,20 @@ export function HomePage({ progress }: HomePageProps) {
                             </span>
                             <div className="flex items-center gap-2">
                               <span
-                                className={`rounded-md border px-1.5 py-0.5 text-[11px] font-medium capitalize ${
-                                  DIFFICULTY_BADGE[chapter.difficulty] ??
-                                  'bg-slate-100 text-slate-700 border-slate-200'
-                                }`}
+                                className={`rounded-md border px-1.5 py-0.5 text-[11px] font-medium ${diff.style}`}
                               >
-                                {chapter.difficulty}
+                                {diff.label}
                               </span>
                               {status.isComplete ? (
                                 <CheckCircle2
                                   className="h-4 w-4 text-emerald-600"
                                   strokeWidth={1.75}
-                                  aria-label="Completed"
+                                  aria-label="ทำครบแล้ว"
                                 />
                               ) : (
                                 <span className="inline-flex items-center gap-1 font-mono text-xs tabular-nums text-slate-500">
                                   <Clock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                                  {chapter.estimatedMinutes}m
+                                  {chapter.estimatedMinutes} นาที
                                 </span>
                               )}
                             </div>

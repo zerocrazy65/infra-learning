@@ -1,101 +1,97 @@
 ---
 id: "00-02"
 module: "00-roadmap"
-moduleTitle: "Roadmap & Architecture"
+moduleTitle: "ภาพรวมและสถาปัตยกรรมระบบ"
 order: 2
-title: "Prerequisites, Local Toolchain & Free-Tier Accounts"
-subtitle: "Verify Node, Docker, Git, and register every free-tier cloud service cleanly"
+title: "การเตรียมเครื่องมือ Local และบัญชี Free-Tier Cloud"
+subtitle: "ตรวจสอบ Node, Docker, Git และเตรียมบัญชี Cloud ฟรีให้ครบก่อนเริ่มลงมือ"
 estimatedMinutes: 20
 difficulty: "beginner"
 tools: ["Node.js", "Docker Desktop", "Git", "Neon", "Upstash", "Cloudflare R2", "Vercel", "Render"]
 checklist:
-  - "Verify Node.js >= 20, npm >= 10, Git, and Docker Compose v2 in your terminal"
-  - "Confirm Docker daemon runs cleanly with a hello-world container test"
-  - "Create free-tier accounts on GitHub, Neon, Upstash, Vercel, and Render"
-  - "Decide between Cloudflare R2 (card required, 0 egress) or Supabase Storage S3 (no card)"
+  - "ตรวจสอบเวอร์ชัน Node.js >= 20, npm >= 10, Git และ Docker Compose v2 ใน Terminal"
+  - "ทดสอบรันคอนเทนเนอร์ hello-world เพื่อยืนยันว่า Docker Daemon ทำงานปกติ"
+  - "สมัครบัญชี Free-Tier ของ GitHub, Neon, Upstash, Vercel และ Render"
+  - "เลือกแนวทาง Object Storage: Cloudflare R2 (ต้องผูกบัตร, 0 Egress) หรือ Supabase Storage S3 (ไม่ต้องผูกบัตร)"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-Environment mismatches ("works on my machine, fails on CI/Render") are the number one time sink for junior developers. Verifying exact tool versions upfront—especially **Node.js LTS** and **Docker Compose v2** (`docker compose` with a space, not legacy `docker-compose`)—eliminates hours of phantom build errors later.
+ปัญหา "รันในเครื่องได้ แต่ไปพังบน CI หรือ Render" มักเกิดจากเวอร์ชันเครื่องมือไม่ตรงกัน การเช็กเวอร์ชัน **Node.js LTS** และ **Docker Compose v2** (`docker compose` แบบเว้นวรรค ไม่ใช่ `docker-compose` รุ่นเก่า) ตั้งแต่วันแรกจะช่วยประหยัดเวลาดีบักไปได้หลายชั่วโมง
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
-- **Node.js 20+ / 22+ LTS:** Matches modern ES2022 support, built-in `fetch`, and our Docker base image (`node:22-alpine`).
-- **Docker Desktop (macOS/Windows) or Docker Engine (Linux):** Runs Linux containers locally and includes `docker compose` v2.
-- **Git + SSH Key:** Enables pushing both application code and `.github/workflows/ci.yml` without OAuth `workflow` scope issues.
-- **DNS Provider for `katapat.dev`:** Needed in Module 05 to add CNAME records for `tasks.katapat.dev` (Vercel) and `api.tasks.katapat.dev` (Render).
+- **Node.js 20+ / 22+ LTS:** รองรับ ES2022, `fetch` ในตัว และตรงกับ base image `node:22-alpine` ที่ใช้ใน Dockerfile
+- **Docker Desktop (macOS/Windows) หรือ Docker Engine (Linux):** ใช้รัน Linux Container ในเครื่องและมี `docker compose` v2 มาให้พร้อม
+- **Git + SSH Key:** ทำให้ push ได้ทั้งโค้ดปกติและไฟล์ `.github/workflows/ci.yml` โดยไม่ติดปัญหา OAuth `workflow` scope
+- **DNS Manager ของโดเมน `katapat.dev`:** ใช้เพิ่ม CNAME ในโมดูล 05 สำหรับ `tasks.katapat.dev` (Vercel) และ `api.tasks.katapat.dev` (Render)
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### 1. Verify Local CLI Versions
-
-Run these checks in your terminal:
+### 1. ตรวจสอบเวอร์ชัน CLI ในเครื่อง
 
 ```bash
-node -v          # Expected: v20.x or v22.x+
-npm -v           # Expected: 10.x+
-git --version    # Expected: git version 2.x+
-docker --version # Expected: Docker version 24.x+
-docker compose version # Expected: Docker Compose version v2.x+
+node -v                # ควรได้ v20.x หรือ v22.x+
+npm -v                 # ควรได้ 10.x+
+git --version          # ควรได้ git version 2.x+
+docker --version       # ควรได้ Docker version 24.x+
+docker compose version # ควรได้ Docker Compose version v2.x+
 ```
 
-### 2. Verify Docker Daemon Can Pull and Run Images
+### 2. ทดสอบว่า Docker Daemon ทำงานปกติ
 
 ```bash
 docker run --rm hello-world
 ```
 
-If Docker Desktop is paused, open Docker Desktop first and wait until the status indicator turns green.
+หาก Docker Desktop ยังไม่เปิด ให้เปิดแอป Docker Desktop ก่อนแล้วรอจนสถานะเป็นสีเขียว
 
-### 3. Recommended VS Code Extensions
+### 3. VS Code Extensions ที่แนะนำ
 
-Install these extensions to catch config issues before runtime:
+- **Prisma** (`Prisma.prisma`) — ไฮไลต์และจัดฟอร์แมต `schema.prisma`
+- **Docker** (`ms-azuretools.vscode-docker`) — ช่วยตรวจ Dockerfile และดูคอนเทนเนอร์
+- **Tailwind CSS IntelliSense** (`bradlc.vscode-tailwindcss`) — เติมคลาสอัตโนมัติ
+- **REST Client** หรือ **Thunder Client** — ยิงทดสอบ API ควบคู่กับ `curl`
 
-- **Prisma** (`Prisma.prisma`) — syntax highlighting and auto-formatting for `schema.prisma`
-- **Docker** (`ms-azuretools.vscode-docker`) — Dockerfile linting and container explorer
-- **Tailwind CSS IntelliSense** (`bradlc.vscode-tailwindcss`) — class autocomplete
-- **REST Client** or **Thunder Client** — quick HTTP testing alongside `curl`
+### 4. ตารางบัญชี Free-Tier Cloud ที่ต้องใช้
 
-### 4. Free-Tier Cloud Account Checklist
+ล็อกอินด้วยบัญชี GitHub ทุกบริการที่รองรับเพื่อให้เชื่อมต่อ Auto-Deploy ได้สะดวก:
 
-Sign in with your GitHub account wherever possible to keep deployments one-click:
-
-| Service | Free Tier Allowance | Card Required? | Purpose |
+| บริการ | โควตา Free Tier | ต้องผูกบัตร? | หน้าที่ |
 |---|---|---|---|
-| **GitHub** | Unlimited public repos, 2,000 CI min/mo | No | Source control + GitHub Actions |
-| **Neon** | 0.5 GB storage, autosuspend compute | No | Managed PostgreSQL (`DATABASE_URL` + `DIRECT_URL`) |
-| **Upstash** | 10,000 commands/day, 256 MB | No | Managed TLS Redis (`REDIS_URL`) |
-| **Cloudflare R2** | 10 GB storage, 0 egress fees | **Yes** | Primary S3-compatible object storage |
-| **Supabase Storage** *(Fallback)* | 1 GB storage, S3 protocol endpoint | **No** | Zero-card S3-compatible alternative to R2 |
-| **Render** | 750 free web service hours/mo, 512 MB RAM | No | Dockerized Express backend |
-| **Vercel** | 100 GB bandwidth/mo, custom domains + TLS | No | Static React/Vite frontend |
+| **GitHub** | Public repo ไม่จำกัด, 2,000 CI นาที/เดือน | ไม่ต้อง | เก็บโค้ด + GitHub Actions CI |
+| **Neon** | พื้นที่ 0.5 GB, autosuspend compute | ไม่ต้อง | PostgreSQL บนคลาวด์ (`DATABASE_URL` + `DIRECT_URL`) |
+| **Upstash** | 10,000 คำสั่ง/วัน, 256 MB | ไม่ต้อง | TLS Redis (`REDIS_URL`) |
+| **Cloudflare R2** | พื้นที่ 10 GB, ไม่คิดค่า Egress | **ต้องผูกบัตร** | Object Storage หลัก (S3-compatible) |
+| **Supabase Storage** *(สำรอง)* | พื้นที่ 1 GB, รองรับ S3 Protocol | **ไม่ต้อง** | ทางเลือกแทน R2 กรณีไม่อยากผูกบัตร |
+| **Render** | 750 ชม./เดือน, RAM 512 MB | ไม่ต้อง | รัน Docker Container ของ Backend |
+| **Vercel** | Bandwidth 100 GB/เดือน + Custom Domain | ไม่ต้อง | โฮสต์ React/Vite SPA |
 
 > [!TIP]
-> You do **not** need to provision cloud databases or buckets yet. Just knowing your account options is enough—Modules 01 through 04 run 100% locally first.
+> ตอนนี้ยังไม่ต้องสร้าง Database หรือ Bucket บนคลาวด์ก็ได้ครับ โมดูล 01 ถึง 04 จะรันในเครื่อง 100% ก่อนแล้วค่อยขึ้นคลาวด์ในโมดูล 05
 
-## Verification Checkpoint
+## จุดตรวจสอบก่อนไปต่อ
 
-Run one combined sanity check:
+รันคำสั่งตรวจรวมในบรรทัดเดียว:
 
 ```bash
 node -v && npm -v && docker compose version && ssh -T git@github.com
 ```
 
-Expected: All three versions print cleanly and GitHub SSH responds with `You've successfully authenticated`.
+ผลลัพธ์ที่คาดหวัง: แสดงเวอร์ชันครบทุกตัว และ GitHub SSH ตอบกลับว่า `You've successfully authenticated`
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **`Cannot connect to the Docker daemon`** — On macOS, Docker Desktop must be running in the menu bar before running `docker` commands. Check with `docker info`.
+> **`Cannot connect to the Docker daemon`** — บน macOS ต้องเปิด Docker Desktop ให้สถานะพร้อมทำงานก่อนเสมอ เช็กได้ด้วย `docker info`
 
 > [!WARNING]
-> **Apple Silicon (M1/M2/M3/M4) architecture mismatch:** Local Mac builds produce `linux/arm64` images by default, while Render builds on `linux/amd64`. Because Render builds directly from your `Dockerfile` in GitHub (rather than pushing your local binary image), your multi-stage `Dockerfile` will compile cleanly for `amd64` automatically. Avoid hardcoding `--platform=linux/arm64` in Dockerfiles.
+> **ความต่างสถาปัตยกรรม CPU บน Apple Silicon (M1–M4):** เครื่อง Mac จะ build image เป็น `linux/arm64` ขณะที่เซิร์ฟเวอร์ Render รัน `linux/amd64` แต่เพราะ Render ดึง `Dockerfile` จาก GitHub ไป build ใหม่เองบนฝั่ง `amd64` จึงใช้งานได้ปกติ เพียงแค่อย่า hardcode `--platform=linux/arm64` ลงใน Dockerfile
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: Why does container architecture (`arm64` vs `amd64`) matter when developing on Apple Silicon Macs?
-"Docker containers share the host Linux kernel and execute native CPU instructions. An image built on Apple Silicon (`linux/arm64`) will fail with `exec format error` if pushed directly to an `amd64` cloud server unless built as a multi-arch image via `docker buildx` or compiled directly on the target CI/CD platform like Render."
+### Q: Why does CPU architecture (`arm64` vs `amd64`) matter when building Docker images on Apple Silicon Macs? (ทำไม CPU arm64 กับ amd64 ถึงมีผลกับ Docker Image)
+"Docker Container ใช้ Linux Kernel ร่วมกับโฮสต์และรันคำสั่ง CPU ตรง ๆ Image ที่ build บนเครื่อง Mac Apple Silicon (`linux/arm64`) จะรันบนเซิร์ฟเวอร์คลาวด์ `amd64` ไม่ได้และขึ้น `exec format error` เว้นแต่จะ build แบบ multi-arch ด้วย `docker buildx` หรือให้แพลตฟอร์ม CI/CD อย่าง Render build จาก `Dockerfile` บนเครื่อง `amd64` โดยตรง"
 
-### Q: Why choose Node.js LTS (`20` or `22`) in Dockerfiles instead of `node:latest`?
-"Pinning a major LTS tag like `node:22-alpine` ensures reproducible builds, predictable security patches, and prevents sudden breaking runtime upgrades when a new odd-numbered Node release ships."
+### Q: Why pin `node:22-alpine` instead of `node:latest` in Dockerfiles? (ทำไมต้องระบุเวอร์ชัน Node แทน `latest`)
+"การปักหมุดเวอร์ชัน LTS เช่น `node:22-alpine` ช่วยให้ build ทำซ้ำได้ผลเดิมเสมอ (reproducible builds) ได้อัปเดตแพตช์ความปลอดภัยต่อเนื่อง และไม่เสี่ยงเจอ breaking change แบบไม่ทันตั้งตัวเมื่อ Node ออกเวอร์ชันหลักใหม่"

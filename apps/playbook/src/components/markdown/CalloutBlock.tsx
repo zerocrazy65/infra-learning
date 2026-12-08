@@ -20,25 +20,25 @@ const STYLES: Record<
   TIP: {
     container: 'border-teal-200 bg-teal-50/70 text-slate-800',
     title: 'text-teal-900',
-    label: 'Tip',
+    label: 'เคล็ดลับ (Tip)',
     Icon: Lightbulb,
   },
   WARNING: {
     container: 'border-amber-200 bg-amber-50/75 text-slate-800',
     title: 'text-amber-950',
-    label: 'Warning',
+    label: 'ข้อควรระวัง (Warning)',
     Icon: AlertTriangle,
   },
   PITFALL: {
     container: 'border-rose-200 bg-rose-50/75 text-slate-800',
     title: 'text-rose-950',
-    label: 'Common Pitfall',
+    label: 'กับดักที่พบบ่อย (Pitfall)',
     Icon: OctagonAlert,
   },
   CHECKPOINT: {
     container: 'border-emerald-200 bg-emerald-50/75 text-slate-800',
     title: 'text-emerald-950',
-    label: 'Checkpoint',
+    label: 'จุดตรวจสอบ (Checkpoint)',
     Icon: CheckCircle2,
   },
 };

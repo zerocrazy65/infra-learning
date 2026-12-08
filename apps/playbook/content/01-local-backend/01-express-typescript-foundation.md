@@ -1,38 +1,36 @@
 ---
 id: "01-01"
 module: "01-local-backend"
-moduleTitle: "Local Backend API"
+moduleTitle: "สร้าง Local Backend API"
 order: 4
-title: "Express + TypeScript Foundation & Security Hardening"
-subtitle: "Fail-fast Zod env validation, helmet, rate limiting, Pino logs, and /api/health"
+title: "วางฐาน Express + TypeScript และ Security Hardening"
+subtitle: "ตรวจ .env แบบ fail-fast ด้วย Zod, helmet, rate limit, Pino logs และ /api/health"
 estimatedMinutes: 35
 difficulty: "beginner"
 tools: ["Node.js", "Express", "TypeScript", "Zod", "Helmet", "Pino", "express-rate-limit"]
 checklist:
-  - "Initialize apps/task-tracker/backend/package.json and tsconfig.json"
-  - "Implement fail-fast Zod environment validation in src/config/env.ts"
-  - "Configure Express app.ts with helmet, CORS (credentials: true), cookie-parser, rate limiting, and pino-http"
-  - "Implement GET /api/health returning DB and Redis readiness status"
+  - "ตั้งค่า apps/task-tracker/backend/package.json และ tsconfig.json"
+  - "เขียน Zod ตรวจ environment variables แบบ fail-fast ใน src/config/env.ts"
+  - "ตั้งค่า Express ใน app.ts พร้อม helmet, CORS (credentials: true), cookie-parser, rate limit และ pino-http"
+  - "สร้าง GET /api/health ที่ตรวจสอบทั้งฐานข้อมูล (DB) และ Redis"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-A production API should **refuse to boot** if a critical secret like `DATABASE_URL` or `JWT_SECRET` is missing—failing fast at startup rather than crashing randomly on the first user request 20 minutes after deployment. Separating `app.ts` (Express configuration) from `server.ts` (listening on a TCP port) also makes your entire API directly testable with Supertest without binding a network port.
+API ระดับ Production ควร **ปฏิเสธการสตาร์ตทันที (Fail Fast)** หากลืมตั้งค่าสำคัญอย่าง `DATABASE_URL` หรือ `JWT_SECRET` แทนที่จะปล่อยให้แอปเปิดติดแล้วค่อยไปพังกลางอากาศตอนมีผู้ใช้กดเข้ามา นอกจากนี้ การแยกไฟล์ `app.ts` (ตั้งค่า Express) ออกจาก `server.ts` (สั่ง `app.listen`) ทำให้เรานำ `app` ไปรัน Integration Test ด้วย Supertest ได้ทันทีโดยไม่ต้องเปิดพอร์ตจริง
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
-- **Express 5 / 4 + TypeScript (`tsx`):** Lightweight HTTP framework with strict compile-time typing; `tsx watch` runs TS cleanly during dev and `tsc` compiles to `dist/` for Docker production.
-- **Zod (`env.ts` & `validate.middleware.ts`):** Runtime schema validation that also infers TypeScript types automatically.
-- **`helmet`:** Sets protective HTTP headers (`X-Content-Type-Options`, `X-Frame-Options`, `Strict-Transport-Security`, etc.) in one middleware call.
-- **`express-rate-limit`:** Throttles abusive bursts (e.g., 100 req/15 min globally, 15 req/15 min on `/api/auth/*` to stop brute-force logins).
-- **`pino` + `pino-http`:** Fast JSON structured logging—dramatically easier to filter on Render's log viewer than unstructured `console.log`.
-- **`cookie-parser`:** Parses incoming `Cookie` headers into `req.cookies` for `HttpOnly` JWT authentication.
+- **Express + TypeScript (`tsx`):** รัน TS ตรง ๆ ตอนพัฒนาด้วย `tsx watch` และคอมไพล์เป็น JS ใน `dist/` ด้วย `tsc` สำหรับรันใน Docker
+- **Zod (`env.ts` และ `validate.middleware.ts`):** ตรวจสอบโครงสร้างข้อมูลตอนรันไทม์พร้อมสร้าง Type ของ TypeScript ให้อัตโนมัติ
+- **`helmet`:** เติม HTTP Security Headers พื้นฐาน (`X-Content-Type-Options`, `X-Frame-Options` ฯลฯ) ให้ครบในบรรทัดเดียว
+- **`express-rate-limit`:** จำกัดจำนวนคำขอต่อ IP (เช่น 200 ครั้ง/15 นาที ภาพรวม และจำกัดเข้มกว่านั้นบน `/api/auth/*` เพื่อกัน brute-force)
+- **`pino` + `pino-http`:** เขียน Log เป็น JSON โครงสร้างชัดเจน ค้นหาและกรองบน Render Log Viewer ได้ง่ายกว่า `console.log`
+- **`cookie-parser`:** แปลง `Cookie` header ให้เรียกใช้ผ่าน `req.cookies` สำหรับ `HttpOnly` JWT Cookie
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### 1. Initialize Backend Dependencies
-
-Inside `apps/task-tracker/backend/`, populate `package.json`:
+### 1. ตั้งค่า `apps/task-tracker/backend/package.json` และติดตั้งแพ็กเกจ
 
 ```json
 {
@@ -50,15 +48,15 @@ Inside `apps/task-tracker/backend/`, populate `package.json`:
 }
 ```
 
-Install core runtime and dev packages:
+ติดตั้งแพ็กเกจทั้งหมด (หมายเหตุ: แนะนำให้ใส่ `prisma` ใน `dependencies` ด้วยเพื่อให้คำสั่ง `npx prisma migrate deploy` ใน Production Docker ทำงานได้โดยไม่ต้องโหลดใหม่):
 
 ```bash
 cd apps/task-tracker/backend
-npm install express cors cookie-parser helmet express-rate-limit zod pino pino-http bcryptjs jsonwebtoken @prisma/client ioredis @aws-sdk/client-s3 @aws-sdk/s3-request-presigner
-npm install -D typescript tsx @types/node @types/express @types/cors @types/cookie-parser @types/bcryptjs @types/jsonwebtoken prisma vitest supertest @types/supertest
+npm install express cors cookie-parser helmet express-rate-limit zod pino pino-http bcryptjs jsonwebtoken @prisma/client prisma ioredis @aws-sdk/client-s3 @aws-sdk/s3-request-presigner
+npm install -D typescript tsx @types/node @types/express @types/cors @types/cookie-parser @types/bcryptjs @types/jsonwebtoken vitest supertest @types/supertest
 ```
 
-### 2. Configure Strict `tsconfig.json`
+### 2. ตั้งค่า `tsconfig.json`
 
 ```json
 {
@@ -78,7 +76,7 @@ npm install -D typescript tsx @types/node @types/express @types/cors @types/cook
 }
 ```
 
-### 3. Fail-Fast Env Validation (`src/config/env.ts`)
+### 3. ตรวจ `.env` แบบ Fail-Fast (`src/config/env.ts`)
 
 ```ts
 import { z } from 'zod';
@@ -107,14 +105,14 @@ const envSchema = z.object({
 
 const parsed = envSchema.safeParse(process.env);
 if (!parsed.success) {
-  console.error('❌ Invalid environment variables:', parsed.error.flatten().fieldErrors);
+  console.error('Invalid environment variables:', parsed.error.flatten().fieldErrors);
   process.exit(1);
 }
 
 export const env = parsed.data;
 ```
 
-### 4. Request Validation & Global Error Middleware
+### 4. Middleware ตรวจ Body และจัดการ Error กลาง
 
 `src/middleware/validate.middleware.ts`:
 
@@ -164,7 +162,7 @@ export function errorMiddleware(
 }
 ```
 
-### 5. Health Check Route (`src/routes/health.routes.ts`)
+### 5. สร้าง `/api/health` (`src/routes/health.routes.ts`)
 
 ```ts
 import { Router } from 'express';
@@ -193,7 +191,7 @@ healthRouter.get('/', async (_req, res) => {
 });
 ```
 
-### 6. Wire `src/app.ts` and `src/server.ts`
+### 6. เชื่อมทุกอย่างใน `src/app.ts` และ `src/server.ts`
 
 ```ts
 // src/app.ts
@@ -209,7 +207,7 @@ import { errorMiddleware } from './middleware/error.middleware.js';
 
 export const app = express();
 
-// Trust first reverse proxy (Nginx locally, Render edge in production)
+// เชื่อถือ Reverse Proxy ตัวแรก (Nginx ในเครื่อง / Render Ingress บน Cloud)
 app.set('trust proxy', 1);
 
 app.use(helmet());
@@ -243,28 +241,28 @@ process.on('SIGTERM', () => {
 });
 ```
 
-## Verification Checkpoint
+## จุดตรวจสอบก่อนไปต่อ
 
-Start the server (`npm run dev` once Postgres is running in Chapter `01-02`) and test `/api/health`:
+หลังเปิด PostgreSQL ในบท `01-02` แล้ว รัน `npm run dev` และยิงทดสอบ `/api/health`:
 
 ```bash
 curl -i http://localhost:4000/api/health
 ```
 
-Expected: `HTTP/1.1 200 OK` with JSON `{"status":"ok","db":"ok","redis":"degraded",...}` and `Helmet` security headers (`x-content-type-options: nosniff`).
+ผลลัพธ์ที่คาดหวัง: `HTTP/1.1 200 OK`, JSON `{"status":"ok","db":"ok","redis":"degraded",...}` และมี Security Headers จาก `helmet` (`x-content-type-options: nosniff`)
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **Forgetting `app.set('trust proxy', 1)`:** Behind Nginx or Render's load balancer, Express sees the proxy's internal IP instead of the client's real IP. Without `trust proxy`, `express-rate-limit` can accidentally rate-limit *every* user together under one IP, and `Secure` cookies may not recognize HTTPS termination.
+> **ลืมใส่ `app.set('trust proxy', 1)`:** เมื่อแอปอยู่หลัง Nginx หรือ Render Proxy ตัว Express จะเห็น IP ของ Proxy แทน IP จริงของผู้ใช้ ทำให้ `express-rate-limit` เหมารวมผู้ใช้ทุกคนเป็น IP เดียว และอาจทำให้ `Secure` cookie ทำงานผิดพลาด
 
 > [!WARNING]
-> **Using `CORS_ORIGIN=*` with `credentials: true`:** Browsers strictly forbid wildcard `*` CORS origins when sending `HttpOnly` cookies. Always specify explicit origin URLs (`http://localhost:5173` locally, `https://tasks.katapat.dev` in production).
+> **ตั้ง `CORS_ORIGIN=*` คู่กับ `credentials: true`:** เบราว์เซอร์ห้ามใช้ wildcard `*` เมื่อมีการส่ง `HttpOnly` Cookie เด็ดขาด ต้องระบุ Origin แบบเจาะจงเสมอ (`http://localhost:5173` ในเครื่อง หรือ `https://tasks.katapat.dev` บน Production)
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: Why separate `app.ts` from `server.ts` and handle `SIGTERM`?
-"Separating `app.ts` lets integration tests import the Express app directly via Supertest without opening real ports or causing port conflicts. Handling `SIGTERM` enables **graceful shutdown** when Docker or Render restarts a container—finishing in-flight HTTP requests before exiting instead of abruptly dropping client connections."
+### Q: Why separate `app.ts` from `server.ts` and handle `SIGTERM`? (ทำไมต้องแยก `app.ts` กับ `server.ts` และดัก `SIGTERM`)
+"การแยก `app.ts` ทำให้ Integration Test (Supertest) import Express app ไปยิงทดสอบตรง ๆ ได้โดยไม่ต้องเปิดพอร์ตจริง ส่วนการดัก `SIGTERM` ทำให้เกิด **Graceful Shutdown** เวลา Docker หรือ Render สั่งรีสตาร์ตคอนเทนเนอร์ โดยจะเคลียร์ Request ที่ค้างอยู่ให้เสร็จก่อนปิดโปรเซส แทนที่จะตัดสายผู้ใช้กลางคัน"
 
-### Q: Why should `/api/health` return `200` when Redis is down (`degraded`) but `503` when PostgreSQL is down?
-"PostgreSQL is a hard dependency—without it, auth and task CRUD cannot function, so the orchestrator must mark the container unhealthy (`503`). Redis is an optional cache layer; if Redis goes down, our app falls back to PostgreSQL cleanly, so reporting `200` with `redis: 'degraded'` prevents unnecessary container restart loops."
+### Q: Why return `200` with `redis: "degraded"` when Redis is down, but `503` when PostgreSQL is down? (ทำไม Redis ล่มยังตอบ `200` แต่ DB ล่มตอบ `503`)
+"PostgreSQL เป็น Hard Dependency ถ้าล่มคือระบบล็อกอินและ CRUD ทำงานไม่ได้เลย จึงต้องตอบ `503` เพื่อให้ Docker/Render รู้ว่าคอนเทนเนอร์ไม่พร้อมรับงาน ส่วน Redis เป็นแค่ Cache เสริม ถ้าล่มระบบยังสลับไปอ่าน PostgreSQL ได้ 100% การตอบ `200` พร้อม `degraded` ช่วยป้องกันไม่ให้ระบบสั่งรีสตาร์ตคอนเทนเนอร์วนลูปโดยไม่จำเป็น"

@@ -1,75 +1,75 @@
 ---
 id: "06-03"
 module: "06-cicd-and-interviews"
-moduleTitle: "CI/CD & Interview Prep"
+moduleTitle: "CI/CD และเตรียมสัมภาษณ์"
 order: 20
-title: "Junior Full-Stack Infra & DevOps Interview Playbook"
-subtitle: "Structured 60-second answers covering Docker, Nginx, Auth, S3, Redis, Cloud, and CI/CD"
+title: "คลังซ้อมตอบคำถามสัมภาษณ์ Junior Full-Stack Infra & DevOps"
+subtitle: "แนวทางตอบแบบกระชับใน 60 วินาที ครบทุกหัวข้อ Docker, Nginx, Auth, S3, Redis, Cloud และ CI/CD"
 estimatedMinutes: 35
 difficulty: "advanced"
 tools: ["System Design", "Docker", "Nginx", "PostgreSQL", "Redis", "S3/R2", "CI/CD"]
 checklist:
-  - "Practice delivering your 60-second full architecture pitch aloud without notes"
-  - "Rehearse every Docker, Nginx, and Networking Q&A below using the Problem -> Solution -> Trade-off frame"
-  - "Rehearse Auth (HttpOnly Cookie + CORS), Presigned URLs, Redis Cache-Aside, and CI/CD Q&As"
-  - "Prepare 2 real debugging stories you encountered while building apps/task-tracker"
+  - "ฝึกเล่าภาพรวมสถาปัตยกรรมทั้งระบบให้จบภายใน 60 วินาทีโดยไม่ดูโพย"
+  - "ซ้อมตอบคำถามหมวด Docker, Nginx และ Networking ด้วยโครงสร้าง ปัญหา -> วิธีแก้ -> Trade-off"
+  - "ซ้อมตอบคำถามหมวด HttpOnly Cookie/CORS, Presigned URL, Redis Cache-Aside และ CI/CD"
+  - "เตรียมเรื่องเล่าจริงตอนแก้บั๊ก 2 เรื่องที่เจอระหว่างลงมือสร้าง apps/task-tracker"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-Knowing how to build infrastructure is half the battle; **explaining the "why" concisely under interview pressure** is what gets the offer. Use the **3-Part Senior-Style Answer Frame** for every question:
-1. **Direct Answer (1 sentence):** State the core concept cleanly.
-2. **How We Applied It (2 sentences):** Point to your exact implementation in `apps/task-tracker`.
-3. **Trade-off / Edge Case (1 sentence):** Mention one limitation or how you'd evolve it at scale.
+การสร้างระบบเป็นแค่ครึ่งทาง อีกครึ่งหนึ่งที่ทำให้ได้งานคือ **การอธิบายเหตุผล ("ทำไมต้องออกแบบแบบนี้") ให้กระชับ ชัดเจน และตรงประเด็นภายใต้แรงกดดันในห้องสัมภาษณ์** ให้ใช้โครงสร้างตอบแบบ 3 ท่อนนี้กับทุกคำถาม:
+1. **ตอบตรงประเด็น (1 ประโยค):** สรุปนิยามหรือหลักการให้ชัดก่อน
+2. **เชื่อมเข้าโปรเจกต์จริง (2 ประโยค):** ยกตัวอย่างสิ่งที่ทำจริงใน `apps/task-tracker`
+3. **ข้อแลกเปลี่ยน / การต่อยอด (1 ประโยค):** บอก Trade-off หรือสิ่งที่จะอัปเกรดเมื่อระบบโตขึ้น
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
-Review these 6 high-frequency Junior/Mid Full-Stack interview pillars:
-- **Containerization:** Image vs Container, multi-stage builds, layer caching, non-root `USER`, `.dockerignore`, Docker bridge DNS, named volumes.
-- **Networking & Edge:** Reverse proxy (`nginx.conf`), `X-Forwarded-For` + `trust proxy`, Same-Origin vs CORS, DNS CNAME + TLS termination.
-- **Auth & Security:** `HttpOnly` Cookie vs `localStorage`, `SameSite=Lax`, `Domain=.katapat.dev`, IDOR prevention, Zod fail-fast env validation, `helmet` + rate limiting.
-- **Storage & Data:** Presigned PUT/GET URLs vs backend proxy, private buckets + R2 CORS, Prisma `migrate dev` vs `migrate deploy`, Neon pooled vs direct URLs.
-- **Caching & Reliability:** Redis Cache-Aside, `SCAN` invalidation vs `KEYS`, TTL safety net, graceful degradation, `/api/health` readiness checks.
-- **CI/CD:** Deterministic `npm ci`, typecheck + Vitest + Docker build verification in GitHub Actions, zero-downtime deploy flow.
+ทบทวน 6 เสาหลักที่ผู้สัมภาษณ์สาย Junior/Mid Full-Stack ถามบ่อยที่สุด:
+- **Containerization:** Image vs Container, Multi-stage build, Layer caching, Non-root `USER`, `.dockerignore`, Docker Bridge DNS, Named Volumes
+- **Networking & Edge:** Reverse Proxy (`nginx.conf`), `X-Forwarded-For` + `trust proxy`, Same-Origin vs CORS, DNS CNAME + TLS
+- **Auth & Security:** `HttpOnly` Cookie vs `localStorage`, `SameSite=Lax`, `Domain=.katapat.dev`, การกัน IDOR, Zod fail-fast env, `helmet` + rate limiting
+- **Storage & Data:** Presigned PUT/GET URL vs Backend Proxy, Private Bucket + R2 CORS, Prisma `migrate dev` vs `migrate deploy`, Neon Pooled vs Direct URL
+- **Caching & Reliability:** Redis Cache-Aside, `SCAN` vs `KEYS`, TTL safety net, Graceful Degradation, `/api/health`
+- **CI/CD:** `npm ci` แบบ Deterministic, Typecheck + Vitest + Docker Build Check ใน GitHub Actions, Zero-Downtime Deploy
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### Your 3-Day Interview Rehearsal Routine
+### แผนซ้อมสัมภาษณ์ 3 วันก่อนวันจริง
 
-1. **Day 1 — Whiteboard the Topology:** Draw the Local 6-Container Compose diagram and the Production Cloud diagram (`tasks.katapat.dev` → `api.tasks.katapat.dev` → Neon/Upstash/R2) from memory in under 3 minutes.
-2. **Day 2 — Drill the Q&A Bank Below:** Click through every collapsible question in `## Interview Deep-Dive` below—say your answer out loud *before* expanding the model answer.
-3. **Day 3 — Prepare Your "Hardest Bug" Story:** Pick one real bug you fixed (e.g., S3 `SignatureDoesNotMatch` between `minio:9000` and `localhost:9000`, or Nginx stripping `/api/`, or cross-domain cookie behavior) and summarize: *Symptom → How I diagnosed it (logs/DevTools/curl) → Root cause → Permanent fix.*
+1. **วันที่ 1 — วาดแผนภาพจากความจำ:** ลองวาดทั้ง Local 6-Container Compose และ Production Cloud (`tasks.katapat.dev` → `api.tasks.katapat.dev` → Neon/Upstash/R2) บนกระดาษเปล่าให้เสร็จใน 3 นาที
+2. **วันที่ 2 — ซ้อมเจาะคลังคำถามด้านล่าง:** อ่านคำถามทีละข้อในส่วน `## เจาะลึกคำถามสัมภาษณ์` แล้ว **พูดตอบออกเสียงก่อน** ค่อยคลิกเปิดดูแนวคำตอบ
+3. **วันที่ 3 — เตรียมเรื่องเล่า "บั๊กที่แก้ยากที่สุด":** เลือกบั๊กจริง 1–2 เคสที่เจอตอนลงมือทำ (เช่น `403 SignatureDoesNotMatch` ระหว่าง `minio:9000` กับ `localhost:9000`, Nginx ตัด `/api/`, หรือ Cookie ข้ามโดเมน) แล้วเรียบเรียงเป็น 4 ขั้น: *อาการที่เจอ → วิธีไล่หาสาเหตุ (Logs/DevTools/curl) → ต้นตอจริง → วิธีแก้ถาวร*
 
-## Verification Checkpoint
+## จุดตรวจสอบก่อนไปต่อ
 
-Record a 60-second voice memo explaining `apps/task-tracker`'s architecture from browser to database and back. Listen to it:
-- Did you explain **why** you chose Presigned URLs, `HttpOnly` cookies on `.katapat.dev`, Redis graceful fallback, and multi-stage Dockerfiles?
-- Could you explain Local Nginx vs Production Vercel/Render without hesitation?
+ลองอัดเสียงตัวเองอธิบายสถาปัตยกรรม `apps/task-tracker` ตั้งแต่เบราว์เซอร์ถึงฐานข้อมูลภายใน 60 วินาที แล้วเปิดฟังซ้ำ:
+- คุณอธิบายเหตุผลของ Presigned URL, `HttpOnly` Cookie บน `.katapat.dev`, Redis Fallback และ Multi-Stage Dockerfile ครบไหม?
+- คุณแยกความต่างระหว่าง Local Nginx กับ Production Vercel/Render ได้คล่องโดยไม่ลังเลไหม?
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **Answering "I just followed a tutorial" or "Docker makes it faster":** Docker does not magically make Node.js execute faster—Docker provides **reproducible packaging, environment parity, and process isolation**. Be precise with every claim!
+> **ตอบแบบกว้าง ๆ ว่า "ใช้ Docker เพราะทำให้เว็บเร็วขึ้น":** Docker ไม่ได้ทำให้ Node.js รันเร็วขึ้นอย่างวิเศษ แต่แก้ปัญหา **Reproducible Packaging, Environment Parity และการแยก Process (Isolation)** — พูดให้แม่นยำตามหลักวิศวกรรมเสมอ!
 
 > [!TIP]
-> **If you don't know an advanced question (e.g., Kubernetes internals):** Say honestly *"I haven't operated Kubernetes in production yet, but from Docker Compose I understand the problems it solves like multi-node scheduling, rolling health-checked deployments, and service discovery."* Honesty + clear mental models beats bluffing every time.
+> **ถ้าเจอคำถามขั้นสูงที่ยังไม่เคยทำจริง (เช่น Kubernetes ภายใน):** ตอบอย่างซื่อสัตย์ว่า *"ผมยังไม่เคยดูแล Kubernetes บน Production จริง แต่จากที่ทำ Docker Compose และ Healthcheck ทำให้เข้าใจปัญหาที่ K8s เข้ามาแก้ เช่น Multi-node scheduling, Rolling zero-downtime deploy และ Service discovery"* ความซื่อสัตย์ + Mental Model ที่ถูก ได้คะแนนสูงกว่าการเดาสุ่มเสมอ
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: What is the difference between a Docker Image and a Docker Container?
-"A Docker **Image** is an immutable, read-only blueprint built from layered filesystem snapshots (defined by a `Dockerfile`). A **Container** is a live, isolated running process created from that image with a thin writable layer on top. Because containers are ephemeral, our `task-tracker` containers hold zero user state—all persistent state lives in PostgreSQL, MinIO/R2, or named Docker volumes."
+### Q: What is the difference between a Docker Image and a Docker Container? (Docker Image ต่างจาก Container ยังไง)
+"**Docker Image** คือแม่พิมพ์แบบ Read-Only ที่สร้างเป็นชั้น ๆ (Layers) จาก `Dockerfile` ส่วน **Container** คือโปรเซสที่กำลังรันจริงโดยสร้างขึ้นมาจาก Image นั้นและมีชั้น Writable บาง ๆ อยู่ด้านบน เพราะ Container เป็นแบบชั่วคราว (Ephemeral) ระบบ `task-tracker` ของเราจึงไม่เก็บข้อมูลถาวรไว้ใน Container แต่แยกไปเก็บใน PostgreSQL, MinIO/R2 และ Named Volumes"
 
-### Q: Why did you need both `S3_ENDPOINT` and `S3_PUBLIC_ENDPOINT` in Docker Compose?
-"Inside Docker's bridge network, the backend container reaches MinIO via service DNS (`http://minio:9000`). However, a Presigned URL is executed by the **user's browser**, which cannot resolve `minio`. Because AWS Signature V4 cryptographically signs the `Host` header, you cannot just string-replace the hostname—so we instantiate a dedicated `s3Signer` client using `S3_PUBLIC_ENDPOINT` (`http://localhost:9000` locally, identical to `S3_ENDPOINT` on Cloudflare R2)."
+### Q: Why did you need both `S3_ENDPOINT` and `S3_PUBLIC_ENDPOINT` in Docker Compose? (ทำไมใน Docker Compose ต้องมี S3 Endpoint สองตัว)
+"ภายใน Docker Bridge Network ตัว Backend คุยกับ MinIO ผ่านชื่อเซอร์วิส `http://minio:9000` แต่ Presigned URL ถูกเรียกโดย **เบราว์เซอร์ของผู้ใช้** ซึ่งไม่รู้จักชื่อ `minio` และเนื่องจาก AWS Signature V4 นำ `Host` header ไปคำนวณลายเซ็นด้วย เราจึงแก้ชื่อโฮสต์ทีหลังไม่ได้ ต้องแยก `s3Signer` Client ที่ใช้ `S3_PUBLIC_ENDPOINT` (`http://localhost:9000` ในเครื่อง และใช้ค่าเดียวกับ `S3_ENDPOINT` เมื่อขึ้น Cloudflare R2)"
 
-### Q: Explain how CORS works and why `CORS_ORIGIN=*` fails with `HttpOnly` cookies.
-"CORS is a browser security policy controlling which frontend origins can read responses from a different backend origin. When `fetch()` sends `credentials: 'include'` to attach `HttpOnly` cookies, the Fetch specification forbids `Access-Control-Allow-Origin: *` to prevent arbitrary malicious websites from reading authenticated responses. The backend must echo an exact allowlisted origin (`https://tasks.katapat.dev`) along with `Access-Control-Allow-Credentials: true`."
+### Q: Explain how CORS works and why `CORS_ORIGIN=*` fails with `HttpOnly` cookies. (CORS ทำงานยังไง และทำไมใช้ `*` คู่กับ Cookie ไม่ได้)
+"CORS คือนโยบายความปลอดภัยของเบราว์เซอร์ที่คุมว่าเว็บต้นทาง (Origin) ไหนมีสิทธิ์อ่านผลลัพธ์จาก API ข้ามโดเมน เมื่อ `fetch()` ส่ง `credentials: 'include'` เพื่อแนบ `HttpOnly` Cookie มาตรฐาน Fetch จะห้ามไม่ให้ใช้ `Access-Control-Allow-Origin: *` เพื่อกันเว็บอันตรายแอบอ่านข้อมูลผู้ใช้ Backend จึงต้องระบุ Origin ชัดเจน (`https://tasks.katapat.dev`) คู่กับ `Access-Control-Allow-Credentials: true`"
 
-### Q: How do you guarantee your backend stays up if Redis crashes or hits Upstash free-tier limits?
-"We treat Redis strictly as an optional read accelerator using the Cache-Aside pattern. Our `ioredis` client uses short connect timeouts (`2s`) and `maxRetriesPerRequest: 1`, and every `cacheGet`, `cacheSet`, and `invalidateUserTaskCache` call is wrapped in `try/catch`. If Redis fails, `GET /api/tasks` falls through directly to PostgreSQL and `/api/health` reports `200 OK` with `redis: 'degraded'` instead of crashing."
+### Q: How do you guarantee the backend stays up if Redis crashes or hits Upstash free-tier limits? (มั่นใจได้ยังไงว่า Backend จะไม่ล่มถ้า Redis ล่ม)
+"เรามอง Redis เป็นแค่ตัวช่วยเร่งความเร็วแบบ Optional ในรูปแบบ Cache-Aside โดยตั้ง `ioredis` ให้มี `connectTimeout: 2000` และ `maxRetriesPerRequest: 1` พร้อมครอบ `cacheGet`/`cacheSet`/`invalidate` ด้วย `try/catch` หาก Redis ล่ม `GET /api/tasks` จะสลับไปอ่าน PostgreSQL โดยตรงทันที และ `/api/health` จะรายงาน `200 OK` (`redis: 'degraded'`) โดยไม่ทำให้คอนเทนเนอร์ล่ม"
 
-### Q: What happens step-by-step when you merge a Pull Request into `main`?
-"First, GitHub Actions runs parallel jobs on Ubuntu runners: `npm ci`, `prisma generate`, `tsc --noEmit`, Vitest unit/integration tests, and a `docker build` check for both multi-stage Dockerfiles. Once merged to `main`, Vercel builds the React/Vite static bundle and deploys it to edge at `tasks.katapat.dev`, while Render builds the backend Docker image, executes `prisma migrate deploy`, verifies `GET /api/health` returns `200 OK`, and shifts live traffic onto `api.tasks.katapat.dev`."
+### Q: What happens step-by-step when you merge a Pull Request into `main`? (ไล่ขั้นตอนทั้งหมดตั้งแต่ Merge PR เข้า `main` จนขึ้น Production)
+"เริ่มจาก GitHub Actions รันงานแบบขนานบน Ubuntu: `npm ci`, `prisma generate`, `tsc --noEmit`, Vitest และทดลอง `docker build` ทั้งสอง Dockerfile เมื่อผ่านและ Merge เข้า `main` ตัว Vercel จะ build React/Vite Static ขึ้น Edge ที่ `tasks.katapat.dev` ส่วน Render จะ build Backend Docker Image รัน `prisma migrate deploy` เช็ก `GET /api/health` จนได้ `200 OK` แล้วค่อยสลับทราฟฟิกจริงมาที่ `api.tasks.katapat.dev`"
 
-### Q: Why did you choose a Reverse Proxy (Nginx) locally, and what changes in production?
-"Locally in Docker Compose, Nginx on port `80` unifies `/` (frontend) and `/api/` (backend) under a single origin (`http://localhost`), handles gzip and proxy headers (`X-Forwarded-For`), and keeps internal services unexposed. In production on Vercel + Render, each platform provides its own managed edge reverse proxy and automatic TLS—so we drop our local `nginx.conf` and instead coordinate `tasks.katapat.dev` and `api.tasks.katapat.dev` via explicit CORS and `Domain=.katapat.dev` Same-Site cookies."
+### Q: Why use Nginx Reverse Proxy locally, and what replaces it in production? (ทำไมในเครื่องใช้ Nginx แต่บน Production ไม่ได้ใช้ไฟล์นั้น)
+"ใน Local Docker Compose ตัว Nginx พอร์ต `80` ทำหน้าที่รวม `/` (Frontend) และ `/api/` (Backend) ให้อยู่ Origin เดียว (`http://localhost`), ทำ Gzip, ส่งต่อ `X-Forwarded-For` และซ่อนพอร์ตภายใน ส่วนบน Production (Vercel + Render) ทั้งสองแพลตฟอร์มมี Managed Edge Reverse Proxy และ HTTPS อัตโนมัติอยู่แล้ว เราจึงไม่ใช้ `nginx.conf` เดิม แต่เชื่อม `tasks.katapat.dev` กับ `api.tasks.katapat.dev` ด้วย CORS และ `Domain=.katapat.dev` Same-Site Cookie แทน"

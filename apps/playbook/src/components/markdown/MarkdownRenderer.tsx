@@ -25,7 +25,7 @@ function splitInterviewSection(markdown: string): {
   interviewHeading: string | null;
   interviewItems: InterviewItem[];
 } {
-  const marker = /^##\s+(Interview Deep-Dive.*)$/m;
+  const marker = /^##\s+((?:Interview Deep-Dive|เจาะลึกคำถามสัมภาษณ์).*)$/m;
   const match = markdown.match(marker);
   if (!match || match.index === undefined) {
     return { mainBody: markdown, interviewHeading: null, interviewItems: [] };

@@ -39,7 +39,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Search playbook chapters"
+      aria-label="ค้นหาบทเรียน"
     >
       <div
         className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl"
@@ -56,14 +56,14 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search chapters, tools, Nginx, Presigned URL, Redis..."
+            placeholder="ค้นหาบทเรียน เครื่องมือ เช่น Nginx, Presigned URL, Redis, คุกกี้..."
             className="w-full bg-transparent text-base text-slate-950 placeholder:text-slate-400 focus:outline-none sm:text-sm"
           />
           <button
             type="button"
             onClick={onClose}
             className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-[var(--color-surface-subtle)] hover:text-slate-950"
-            aria-label="Close search"
+            aria-label="ปิดหน้าต่างค้นหา"
           >
             <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -72,7 +72,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
         <ul className="max-h-[60dvh] divide-y divide-[var(--color-border)]/70 overflow-y-auto">
           {results.length === 0 ? (
             <li className="px-4 py-8 text-center text-sm text-slate-500">
-              No chapters match &quot;{query}&quot;.
+              ไม่พบบทเรียนที่ตรงกับคำค้นหา &quot;{query}&quot;
             </li>
           ) : (
             results.map((chapter) => (

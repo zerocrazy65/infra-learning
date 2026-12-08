@@ -6,7 +6,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'Docker & Multi-Stage Builds',
     category: 'tool',
     summary:
-      'Packages an app and runtime into an immutable container image; multi-stage builds compile TypeScript/Vite in a builder stage and copy only production artifacts into a slim non-root runtime image.',
+      'แพ็กแอปและ runtime ให้อยู่ใน container image เดียวที่รันเหมือนกันทุกเครื่อง โดย Multi-stage build จะคอมไพล์ TypeScript/Vite ใน stage แรก แล้วคัดลอกเฉพาะไฟล์ production ลง runtime image ขนาดเล็กที่รันด้วย non-root user',
     example: 'docker build -t task-tracker-backend ./backend',
     chapterPath: '/chapter/04-containers-and-nginx/01-docker-fundamentals-and-multistage',
   },
@@ -14,15 +14,15 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'Nginx Reverse Proxy',
     category: 'tool',
     summary:
-      'Single HTTP entry point in local Docker Compose that routes "/" to the frontend container and "/api" to the Express backend on the same origin, eliminating CORS during local container runs.',
-    example: 'location /api/ { proxy_pass http://backend:4000; }',
+      'ประตูทางเข้า HTTP เดียวใน Local Docker Compose ที่กระจายเส้นทาง "/" ไปยัง frontend และ "/api" ไปยัง Express backend บน origin เดียวกัน ทำให้ไม่ต้องติดปัญหา CORS ตอนรันในเครื่อง',
+    example: 'location /api/ { proxy_pass http://backend_upstream; }',
     chapterPath: '/chapter/04-containers-and-nginx/02-nginx-reverse-proxy',
   },
   {
     term: 'Prisma ORM',
     category: 'tool',
     summary:
-      'Type-safe PostgreSQL schema, migration engine, and query client. Use "prisma migrate dev" locally and "prisma migrate deploy" in production.',
+      'เครื่องมือจัดการ Schema, Migration และ Query สำหรับ PostgreSQL แบบ type-safe ใช้ "prisma migrate dev" ในเครื่อง และใช้ "prisma migrate deploy" บน Production เท่านั้น',
     example: 'npx prisma migrate deploy',
     chapterPath: '/chapter/01-local-backend/02-prisma-and-postgresql',
   },
@@ -30,7 +30,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'Cloudflare R2 & MinIO',
     category: 'tool',
     summary:
-      'S3-compatible object storage for images and PDFs. MinIO runs locally in Docker Compose; Cloudflare R2 (zero egress fee) or Supabase Storage S3 runs in production via the exact same AWS SDK v3 client.',
+      'Object Storage มาตรฐาน S3 สำหรับเก็บรูปและ PDF โดย MinIO ใช้จำลองใน Local Docker Compose ส่วน Cloudflare R2 (ไม่คิดค่า Egress) หรือ Supabase Storage S3 ใช้บน Production ผ่าน AWS SDK v3 ชุดเดียวกันเป๊ะ',
     example: '@aws-sdk/client-s3 + @aws-sdk/s3-request-presigner',
     chapterPath: '/chapter/03-storage-and-caching/01-s3-presigned-url-uploads',
   },
@@ -38,7 +38,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'Upstash Redis',
     category: 'tool',
     summary:
-      'Serverless Redis for Cache-Aside task list caching (60s TTL) with automatic fallback to PostgreSQL if Redis is unreachable.',
+      'Serverless Redis สำหรับทำ Cache-Aside ของรายการ Task (TTL 60 วินาที) พร้อมระบบ fallback กลับไปอ่าน PostgreSQL อัตโนมัติหาก Redis ล่มหรือหมดโควตา',
     example: 'tasks:{userId}:{queryHash}',
     chapterPath: '/chapter/03-storage-and-caching/02-redis-caching-patterns',
   },
@@ -46,14 +46,14 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'Neon (Serverless PostgreSQL)',
     category: 'tool',
     summary:
-      'Managed free-tier PostgreSQL exposing both a pooled connection string (PgBouncer for runtime queries) and a direct connection string (for Prisma schema migrations).',
+      'PostgreSQL บนคลาวด์แบบ Free-Tier ที่มีทั้ง Pooled URL (PgBouncer สำหรับ query ปกติ) และ Direct URL (สำหรับรัน Prisma migration)',
     chapterPath: '/chapter/05-cloud-and-deployment/01-cloud-data-services',
   },
   {
     term: 'Render & Vercel',
     category: 'tool',
     summary:
-      'Render builds and hosts the backend Docker container (api.tasks.katapat.dev) with health checks; Vercel serves the Vite React SPA (tasks.katapat.dev) from global edge.',
+      'Render ทำหน้าที่ build และรัน Docker container ของ Backend (api.tasks.katapat.dev) พร้อม health check ส่วน Vercel เสิร์ฟ React SPA (tasks.katapat.dev) ผ่าน Edge CDN ทั่วโลก',
     chapterPath: '/chapter/05-cloud-and-deployment/02-deploy-backend-render',
   },
 
@@ -62,15 +62,14 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'Port 80 (Nginx Gateway)',
     category: 'port',
     summary:
-      'Public local entry point when running the full 6-service Docker Compose stack (http://localhost).',
+      'พอร์ตหลักเมื่อรันระบบครบทั้ง 6 คอนเทนเนอร์ด้วย Docker Compose (เปิดผ่าน http://localhost โดยไม่ต้องใส่เลขพอร์ต)',
     example: 'http://localhost -> frontend, http://localhost/api -> backend',
     chapterPath: '/chapter/04-containers-and-nginx/03-docker-compose-local-parity',
   },
   {
     term: 'Port 5173 (Vite Dev Server)',
     category: 'port',
-    summary:
-      'Local hot-reload frontend dev server during Phase 4 application development.',
+    summary: 'พอร์ตของ Vite dev server (Hot Reload) ระหว่างพัฒนา Frontend ในเครื่อง',
     example: 'http://localhost:5173',
     chapterPath: '/chapter/02-local-frontend/01-react-vite-tailwind-setup',
   },
@@ -78,21 +77,21 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'Port 4000 (Express API)',
     category: 'port',
     summary:
-      'Backend HTTP API port both locally and inside Docker networking (http://backend:4000).',
+      'พอร์ตของ Backend API ทั้งตอนรันตรงในเครื่องและภายในเครือข่าย Docker (http://backend:4000)',
     example: 'GET http://localhost:4000/api/health',
     chapterPath: '/chapter/01-local-backend/01-express-typescript-foundation',
   },
   {
     term: 'Port 5432 (PostgreSQL)',
     category: 'port',
-    summary: 'Local PostgreSQL container port for Prisma development and migrations.',
+    summary: 'พอร์ตมาตรฐานของคอนเทนเนอร์ PostgreSQL ในเครื่องสำหรับการพัฒนาและรัน migration',
     example: 'postgresql://postgres:postgres@localhost:5432/task_tracker',
     chapterPath: '/chapter/01-local-backend/02-prisma-and-postgresql',
   },
   {
     term: 'Port 6379 (Redis)',
     category: 'port',
-    summary: 'Local Redis container port for Cache-Aside caching tests.',
+    summary: 'พอร์ตมาตรฐานของคอนเทนเนอร์ Redis ในเครื่องสำหรับทดสอบ Cache-Aside',
     example: 'redis://localhost:6379',
     chapterPath: '/chapter/03-storage-and-caching/02-redis-caching-patterns',
   },
@@ -100,7 +99,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'Ports 9000 / 9001 (MinIO S3 & Console)',
     category: 'port',
     summary:
-      'Port 9000 serves the S3-compatible API; port 9001 opens the MinIO web admin console.',
+      'พอร์ต 9000 ใช้รับส่ง S3 API (Presigned PUT/GET) ส่วนพอร์ต 9001 เปิดหน้าเว็บจัดการ Bucket ของ MinIO',
     example: 'http://localhost:9001',
     chapterPath: '/chapter/03-storage-and-caching/01-s3-presigned-url-uploads',
   },
@@ -110,7 +109,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'DATABASE_URL & DIRECT_URL',
     category: 'env',
     summary:
-      'Prisma uses DATABASE_URL (Neon pooled) for runtime queries and DIRECT_URL (Neon unpooled) for prisma migrate deploy.',
+      'Prisma ใช้ DATABASE_URL (Neon pooled) สำหรับ query ตอนรันจริง และใช้ DIRECT_URL (Neon direct) สำหรับรัน prisma migrate deploy',
     example: 'DATABASE_URL="postgresql://...pooler.neon.tech/neondb?sslmode=require"',
     chapterPath: '/chapter/05-cloud-and-deployment/01-cloud-data-services',
   },
@@ -118,7 +117,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'JWT_SECRET & COOKIE_DOMAIN',
     category: 'env',
     summary:
-      'JWT_SECRET signs access tokens stored inside HttpOnly cookies; COOKIE_DOMAIN=.katapat.dev shares the session cookie across tasks.katapat.dev and api.tasks.katapat.dev.',
+      'JWT_SECRET ใช้เซ็น token ที่เก็บใน HttpOnly Cookie ส่วน COOKIE_DOMAIN=.katapat.dev ทำให้แชร์ session ระหว่าง tasks.katapat.dev และ api.tasks.katapat.dev แบบ Same-Site ได้อย่างปลอดภัย',
     example: 'COOKIE_DOMAIN=".katapat.dev"',
     chapterPath: '/chapter/01-local-backend/03-jwt-authentication',
   },
@@ -126,7 +125,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'CORS_ORIGIN',
     category: 'env',
     summary:
-      'Exact allowed frontend origin required when Express CORS runs with credentials: true (wildcard "*" is invalid with cookies).',
+      'Origin ของ Frontend ที่อนุญาตแบบเจาะจง (จำเป็นเมื่อเปิด credentials: true เพราะเบราว์เซอร์ห้ามใช้ wildcard "*" คู่กับ Cookie)',
     example: 'CORS_ORIGIN="https://tasks.katapat.dev"',
     chapterPath: '/chapter/05-cloud-and-deployment/03-deploy-frontend-vercel',
   },
@@ -134,7 +133,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'S3_ENDPOINT / S3_BUCKET / S3_ACCESS_KEY_ID / S3_SECRET_ACCESS_KEY',
     category: 'env',
     summary:
-      'Object storage credentials that switch seamlessly between local MinIO and cloud Cloudflare R2 without changing a single line of code.',
+      'ชุดค่าเชื่อมต่อ Object Storage ที่สลับระหว่าง MinIO ในเครื่องกับ Cloudflare R2 บนคลาวด์ได้ทันทีโดยไม่ต้องแก้โค้ดแม้แต่บรรทัดเดียว',
     example: 'S3_ENDPOINT="https://<account-id>.r2.cloudflarestorage.com"',
     chapterPath: '/chapter/03-storage-and-caching/01-s3-presigned-url-uploads',
   },
@@ -142,7 +141,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'REDIS_URL',
     category: 'env',
     summary:
-      'Optional Redis connection string (redis:// locally or rediss:// TLS on Upstash). Backend gracefully degrades to PostgreSQL if omitted or offline.',
+      'URL เชื่อมต่อ Redis (redis:// ในเครื่อง หรือ rediss:// แบบ TLS บน Upstash) หากเว้นว่างหรือ Redis ล่ม ระบบจะสลับไปอ่าน PostgreSQL อัตโนมัติ',
     example: 'REDIS_URL="rediss://default:<token>@<host>.upstash.io:6379"',
     chapterPath: '/chapter/03-storage-and-caching/02-redis-caching-patterns',
   },
@@ -150,7 +149,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'VITE_API_URL',
     category: 'env',
     summary:
-      'Build-time frontend env var pointing to the API origin (empty string behind Nginx same-origin or https://api.tasks.katapat.dev in production).',
+      'ตัวแปรฝั่ง Frontend ที่ถูกฝังตอน build (ตั้งเป็นค่าว่าง "" เมื่ออยู่หลัง Nginx หรือตั้งเป็น https://api.tasks.katapat.dev บน Production)',
     example: 'VITE_API_URL="https://api.tasks.katapat.dev"',
     chapterPath: '/chapter/02-local-frontend/01-react-vite-tailwind-setup',
   },
@@ -160,29 +159,29 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'docker compose up --build',
     category: 'command',
     summary:
-      'Builds frontend/backend images and starts all 6 services (nginx, frontend, backend, postgres, redis, minio) with health checks.',
+      'สั่ง build image ของ frontend/backend และสตาร์ตครบทั้ง 6 เซอร์วิส (nginx, frontend, backend, postgres, redis, minio) ตามลำดับ health check',
     example: 'docker compose up --build -d && docker compose ps',
     chapterPath: '/chapter/04-containers-and-nginx/03-docker-compose-local-parity',
   },
   {
     term: 'docker compose logs -f backend',
     category: 'command',
-    summary: 'Streams live structured Pino logs from the backend container for debugging.',
+    summary: 'ติดตามดู Structured JSON log (Pino) แบบเรียลไทม์จากคอนเทนเนอร์ Backend เพื่อไล่แก้บั๊ก',
     example: 'docker compose logs --tail=100 -f backend',
     chapterPath: '/chapter/04-containers-and-nginx/03-docker-compose-local-parity',
   },
   {
     term: 'npx prisma migrate dev --name <label>',
     category: 'command',
-    summary: 'Generates SQL migration files and updates the local database during development.',
-    example: 'npx prisma migrate dev --name init_task_schema',
+    summary: 'สร้างไฟล์ SQL migration และอัปเดตฐานข้อมูลในเครื่องระหว่างพัฒนา (ห้ามใช้บน Production)',
+    example: 'npx prisma migrate dev --name init_schema',
     chapterPath: '/chapter/01-local-backend/02-prisma-and-postgresql',
   },
   {
     term: 'npx prisma migrate deploy',
     category: 'command',
     summary:
-      'Non-interactive production command that applies pending SQL migrations safely inside Render / Docker startup.',
+      'คำสั่งสำหรับ Production ที่รันไฟล์ migration ที่ยังไม่ได้อัปเดตอย่างปลอดภัยโดยไม่ถามโต้ตอบและไม่ล้างข้อมูลเดิม',
     example: 'npx prisma migrate deploy && node dist/server.js',
     chapterPath: '/chapter/05-cloud-and-deployment/02-deploy-backend-render',
   },

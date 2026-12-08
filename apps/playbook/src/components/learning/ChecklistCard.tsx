@@ -12,7 +12,7 @@ export function ChecklistCard({ items, checked, onToggle }: ChecklistCardProps) 
 
   return (
     <section
-      aria-label="Chapter completion checklist"
+      aria-label="เช็กลิสต์ความคืบหน้าของบทเรียน"
       className="my-10 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-6"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-3.5">
@@ -23,7 +23,7 @@ export function ChecklistCard({ items, checked, onToggle }: ChecklistCardProps) 
             <ListChecks className="h-5 w-5 text-teal-700" strokeWidth={1.75} aria-hidden="true" />
           )}
           <h2 className="text-base font-bold text-slate-950">
-            Hands-On Build Checklist
+            เช็กลิสต์ลงมือทำจริง (Hands-On Checklist)
           </h2>
         </div>
         <span
@@ -34,7 +34,7 @@ export function ChecklistCard({ items, checked, onToggle }: ChecklistCardProps) 
               : 'bg-[var(--color-surface-subtle)] text-slate-700'
           }`}
         >
-          {doneCount} / {items.length} done
+          ทำแล้ว {doneCount} / {items.length}
         </span>
       </div>
 

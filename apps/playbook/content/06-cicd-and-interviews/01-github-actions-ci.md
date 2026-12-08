@@ -1,37 +1,35 @@
 ---
 id: "06-01"
 module: "06-cicd-and-interviews"
-moduleTitle: "CI/CD & Interview Prep"
+moduleTitle: "CI/CD และเตรียมสัมภาษณ์"
 order: 18
-title: "GitHub Actions CI Pipeline (Test, Typecheck & Docker Build)"
-subtitle: "Automate backend/frontend Vitest suites, tsc --noEmit, and Docker build verification on every PR"
+title: "สร้าง GitHub Actions CI (Typecheck, Vitest และ Docker Build)"
+subtitle: "รันเทสต์ทั้ง Backend/Frontend และทดลอง Build Dockerfile อัตโนมัติทุกครั้งที่ Push หรือเปิด PR"
 estimatedMinutes: 30
 difficulty: "intermediate"
 tools: ["GitHub Actions", "YAML", "Vitest", "TypeScript", "Docker Buildx"]
 diagram: "cicd-pipeline"
 checklist:
-  - "Inspect the existing .github/workflows/ci.yml playbook pipeline"
-  - "Enable backend and frontend CI jobs (typecheck, Vitest tests, production build)"
-  - "Add Docker build verification job for both backend and frontend Dockerfiles"
-  - "Push a branch/PR and confirm every GitHub Actions check turns green"
+  - "ตรวจสอบไฟล์ .github/workflows/ci.yml ที่รันตรวจ apps/playbook อยู่แล้ว"
+  - "เปิดใช้งาน Job ของ task-tracker-backend และ task-tracker-frontend (typecheck, Vitest, build)"
+  - "เปิดใช้งาน Job docker-build เพื่อตรวจว่า Dockerfile ทั้งสองฝั่ง Build ผ่านจริงบน linux/amd64"
+  - "Push โค้ดขึ้น GitHub และยืนยันว่าทุก Job ในแท็บ Actions ขึ้นสีเขียวทั้งหมด"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-Continuous Integration (CI) turns "it worked on my laptop" into objective, repeatable proof on every commit and pull request. Adding a **Docker build verification job** on top of TypeScript typechecking and Vitest ensures you never push a broken `Dockerfile` or missing Prisma generation step that fails 5 minutes later on Render.
+Continuous Integration (CI) เปลี่ยนคำพูดว่า *"ในเครื่องผมรันได้นะ"* ให้กลายเป็นหลักฐานตรวจสอบอัตโนมัติทุกครั้งที่ Commit หรือเปิด PR และการเพิ่ม **Docker build verification job** เข้าไปนอกเหนือจาก Typecheck และ Vitest ช่วยดักจับ `Dockerfile` ที่พังได้ก่อนจะ Merge เข้า `main` แล้วไปพังตอน Render ดีพลอย
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
-- **Workflow Triggers (`push` & `pull_request`):** Automatically runs checks on every PR and `main` commit before Vercel and Render deploy.
-- **Job Parallelism:** `playbook`, `task-tracker-backend`, `task-tracker-frontend`, and `docker-build` run simultaneously in separate clean Ubuntu runners, cutting total CI time to ~60–90 seconds.
-- **Dependency & Layer Caching:** `actions/setup-node` with `cache: 'npm'` speeds up `npm ci`; `docker/build-push-action` with `cache-from: type=gha` caches Docker layers across CI runs.
-- **Continuous Deployment Integration:** Once CI passes and code merges to `main`, Vercel and Render automatically build and deploy the new commit (Git-triggered CD).
+- **Workflow Triggers (`push` & `pull_request`):** สั่งรันอัตโนมัติบนทุก PR และทุกครั้งที่ push เข้า `main`
+- **รันแบบขนาน (Parallel Jobs):** `playbook`, `task-tracker-backend`, `task-tracker-frontend` รันพร้อมกันบน Ubuntu runner แยกเครื่อง ช่วยให้จบทั้ง Pipeline ภายใน ~60–90 วินาที
+- **Caching (`npm` + Docker GHA cache):** ใช้ `actions/setup-node` (`cache: npm`) และ `docker/build-push-action` (`cache-from: type=gha`) เพื่อลดเวลารอบถัดไป
+- **เชื่อมต่อ CD อัตโนมัติ:** เมื่อ CI เขียวและ Merge เข้า `main` ตัว Vercel และ Render จะดึง Commit ใหม่ไป Build และ Deploy เองทันที
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### 1. Review the Complete `.github/workflows/ci.yml` for Phase 4
-
-During Phase 3, `.github/workflows/ci.yml` runs checks for `apps/playbook`. Once you implement `apps/task-tracker` in Phase 4, uncomment and activate the `backend`, `frontend`, and `docker-build` jobs:
+### 1. อัปเดต `.github/workflows/ci.yml` ให้ครบทุก Job (เมื่อทำ Phase 4 เสร็จ)
 
 ```yaml
 name: CI
@@ -129,28 +127,28 @@ jobs:
           cache-to: type=gha,mode=max
 ```
 
-### 2. Enable Branch Protection (Optional Best Practice)
+### 2. เปิด Branch Protection (แนวปฏิบัติที่ดี)
 
-In GitHub → **Settings → Branches → Branch protection rules (`main`)**, require status checks (`task-tracker-backend`, `task-tracker-frontend`, `docker-build`) to pass before merging PRs.
+ไปที่ GitHub → **Settings → Branches → Branch protection rules (`main`)** แล้วติ๊กบังคับให้ Status Checks (`task-tracker-backend`, `task-tracker-frontend`, `docker-build`) ต้องผ่านก่อนจึงจะ Merge PR ได้
 
-## Verification Checkpoint
+## จุดตรวจสอบก่อนไปต่อ
 
-Push a commit or open a PR and inspect the **Actions** tab on GitHub:
-- All 4 jobs show green checkmarks.
-- `docker-build` runs `push: false` cleanly, proving both multi-stage Dockerfiles compile on `linux/amd64`.
+Push ขึ้น GitHub แล้วเปิดแท็บ **Actions**:
+- ทุก Job ขึ้นเครื่องหมายถูกสีเขียว
+- `docker-build` รัน `push: false` ผ่านครบทั้ง 2 Dockerfile บน `linux/amd64`
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **`prisma generate` missing before `tsc --noEmit` in CI:** Fresh GitHub Actions runners do not have the generated `@prisma/client` types inside `node_modules/.prisma`. Always run `npx prisma generate` before `npm run typecheck` and `npm test`.
+> **ลืมรัน `npx prisma generate` ก่อน `tsc --noEmit` บน CI:** เครื่อง Runner ใหม่ของ GitHub Actions ยังไม่มี Type ของ `@prisma/client` ใน `node_modules/.prisma` ต้องรัน `npx prisma generate` ก่อน `typecheck` และ `test` เสมอ
 
 > [!TIP]
-> **Why `npm ci` instead of `npm install` in CI?** `npm ci` strictly installs the exact pinned versions from `package-lock.json`, fails if `package.json` and `package-lock.json` are out of sync, and runs faster in clean containers.
+> **ทำไมใช้ `npm ci` แทน `npm install` ใน CI และ Dockerfile?** เพราะ `npm ci` ติดตั้งเวอร์ชันตรงตาม `package-lock.json` เป๊ะ ไม่แก้ lockfile เอง และทำงานเร็วกว่าบนคอนเทนเนอร์สะอาด
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: Why include a Docker build step in GitHub Actions even if you aren't pushing the image to Docker Hub?
-"Unit tests and `tsc` run on the GitHub Actions Ubuntu host, which might differ from the Alpine container runtime. Running `docker build` (`push: false`) on every PR catches broken `COPY` paths, missing Alpine libraries like `openssl`, or `.dockerignore` mistakes **before** merging to `main` and breaking Render's deployment."
+### Q: Why include a Docker build check in GitHub Actions if you aren't pushing the image to a registry? (ทำไมต้องใส่ขั้น Docker build ใน CI ทั้งที่ไม่ได้ push ไป Docker Hub)
+"Unit test และ `tsc` รันบน Ubuntu Host ของ GitHub Actions ซึ่งต่างจาก Alpine Container จริง การรัน `docker build` (`push: false`) บนทุก PR ช่วยจับข้อผิดพลาดเรื่อง `COPY` path, ไลบรารี `openssl` ที่ขาดบน Alpine หรือ `.dockerignore` ผิดพลาดได้ **ก่อน** จะ Merge แล้วไปพังตอน Render ดีพลอย"
 
-### Q: Why do we use `npm ci` instead of `npm install` in Dockerfiles and CI workflows?
-"`npm ci` performs a clean, deterministic install directly from `package-lock.json` without mutating the lockfile. That guarantees every developer, CI runner, and Render Docker build installs the exact same dependency tree."
+### Q: Why use `npm ci` instead of `npm install` in CI pipelines and Dockerfiles? (ทำไมต้องใช้ `npm ci` แทน `npm install` ใน CI/Docker)
+"`npm ci` ทำ Clean Install แบบ Deterministic ตรงตาม `package-lock.json` เท่านั้น และจะฟ้อง error ทันทีหาก `package.json` ไม่ตรงกับ lockfile ทำให้มั่นใจว่าเครื่อง Dev, CI และ Render ใช้ชุด Dependency เดียวกัน 100%"

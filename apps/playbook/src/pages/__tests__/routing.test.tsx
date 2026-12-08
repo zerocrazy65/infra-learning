@@ -10,12 +10,12 @@ vi.mock('mermaid', () => ({
   },
 }));
 
-describe('Playbook routing and core views', () => {
+describe('Playbook routing and core views (Thai)', () => {
   beforeEach(() => {
     window.scrollTo = vi.fn();
   });
 
-  it('renders HomePage with all 7 module headings on /', () => {
+  it('renders HomePage with all 7 Thai module headings on /', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <PlaybookRoutes />
@@ -23,11 +23,11 @@ describe('Playbook routing and core views', () => {
     );
 
     expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
-    expect(screen.getAllByText('Roadmap & Architecture').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('CI/CD & Interview Prep').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('ภาพรวมและสถาปัตยกรรมระบบ').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('CI/CD และเตรียมสัมภาษณ์').length).toBeGreaterThan(0);
   });
 
-  it('renders ChapterPage with diagram and interactive checklist for chapter 00-01', async () => {
+  it('renders ChapterPage with diagram, Mermaid chart, and interactive checklist for chapter 00-01', async () => {
     render(
       <MemoryRouter initialEntries={['/chapter/00-roadmap/01-system-architecture']}>
         <PlaybookRoutes />
@@ -37,7 +37,7 @@ describe('Playbook routing and core views', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: /System Architecture & Free-Tier Blueprint/i,
+        name: /สถาปัตยกรรมระบบและแผน Free-Tier ทั้งหมด/i,
       })
     ).toBeTruthy();
     expect(screen.getByTestId('diagram-system-topology')).toBeTruthy();
@@ -47,15 +47,15 @@ describe('Playbook routing and core views', () => {
     });
   });
 
-  it('renders a clean Not Found view with a home link for invalid chapter routes', () => {
+  it('renders a clean Thai Not Found view with a home link for invalid chapter routes', () => {
     render(
       <MemoryRouter initialEntries={['/chapter/unknown/does-not-exist']}>
         <PlaybookRoutes />
       </MemoryRouter>
     );
 
-    expect(screen.getByText(/Chapter not found/i)).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Back to Roadmap/i })).toBeTruthy();
+    expect(screen.getByText(/ไม่พบบทเรียนที่ต้องการ/i)).toBeTruthy();
+    expect(screen.getByRole('link', { name: /กลับไปหน้า Roadmap/i })).toBeTruthy();
   });
 
   it('renders GlossaryPage with tools, ports, env vars, and commands on /glossary', () => {

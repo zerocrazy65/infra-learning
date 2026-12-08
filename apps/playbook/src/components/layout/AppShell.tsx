@@ -33,7 +33,7 @@ export function AppShell({ progress, children }: AppShellProps) {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-teal-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
-        Skip to main content
+        ข้ามไปที่เนื้อหาหลัก
       </a>
 
       <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur-md">
@@ -43,7 +43,7 @@ export function AppShell({ progress, children }: AppShellProps) {
               type="button"
               onClick={() => setDrawerOpen(true)}
               className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-700 transition-colors duration-150 hover:bg-[var(--color-surface-subtle)] lg:hidden"
-              aria-label="Open navigation menu"
+              aria-label="เปิดเมนูบทเรียน"
             >
               <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -70,16 +70,16 @@ export function AppShell({ progress, children }: AppShellProps) {
               }`}
             >
               <BookMarked className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              <span>Glossary</span>
+              <span>คำศัพท์ &amp; พอร์ต</span>
             </Link>
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] px-3 py-2 text-xs font-medium text-slate-700 transition-colors duration-150 hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-subtle)] sm:min-h-[40px] sm:px-3.5 sm:text-sm"
-              aria-label="Search chapters"
+              aria-label="ค้นหาบทเรียน"
             >
               <Search className="h-4 w-4 text-slate-500" strokeWidth={1.75} aria-hidden="true" />
-              <span className="hidden sm:inline">Search chapters...</span>
+              <span className="hidden sm:inline">ค้นหาบทเรียน...</span>
               <kbd className="hidden rounded border border-[var(--color-border-strong)] bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-500 sm:inline">
                 ⌘K
               </kbd>

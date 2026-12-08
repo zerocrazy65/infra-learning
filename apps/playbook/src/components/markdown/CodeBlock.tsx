@@ -80,17 +80,17 @@ export function CodeBlock({ code, language = 'text' }: CodeBlockProps) {
           type="button"
           onClick={handleCopy}
           className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-3 py-1 font-medium text-slate-200 transition-colors duration-150 hover:border-teal-500/60 hover:bg-slate-700"
-          aria-label="Copy code snippet"
+          aria-label="คัดลอกโค้ด"
         >
           {copied ? (
             <>
               <Check className="h-3.5 w-3.5 text-emerald-400" strokeWidth={1.75} aria-hidden="true" />
-              <span className="text-emerald-300">Copied</span>
+              <span className="text-emerald-300">คัดลอกแล้ว</span>
             </>
           ) : (
             <>
               <Copy className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-              <span>Copy</span>
+              <span>คัดลอก</span>
             </>
           )}
         </button>

@@ -53,7 +53,7 @@ export function NginxProxyDiagram() {
         </svg>
       </div>
       <figcaption className="border-t border-[var(--color-border)] bg-[var(--color-canvas)] px-4 py-2.5 text-center text-xs leading-relaxed text-slate-600">
-        Nginx unites static frontend and Express API under one local origin; in production, Vercel Edge and Render Ingress replace this layer.
+        Nginx รวม Frontend และ Express API ให้อยู่ Origin เดียวกันในเครื่อง (ไม่ติด CORS) ส่วนบน Production จะใช้ Vercel Edge และ Render Ingress แทน
       </figcaption>
     </figure>
   );

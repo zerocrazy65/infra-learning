@@ -32,16 +32,16 @@ export function ChapterPage({
   if (!chapter) {
     return (
       <div className="mx-auto max-w-xl rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center">
-        <h1 className="text-xl font-bold text-slate-950">Chapter not found</h1>
+        <h1 className="text-xl font-bold text-slate-950">ไม่พบบทเรียนที่ต้องการ</h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
-          The requested chapter route does not exist in this playbook.
+          เส้นทางบทเรียนนี้ไม่มีอยู่ในคู่มือ ลองกลับไปเลือกจากหน้า Roadmap หลัก
         </p>
         <Link
           to="/"
           className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-          <span>Back to Roadmap</span>
+          <span>กลับไปหน้า Roadmap</span>
         </Link>
       </div>
     );
@@ -62,7 +62,7 @@ export function ChapterPage({
             <span className="text-slate-300" aria-hidden="true">/</span>
             <span className="inline-flex items-center gap-1 font-mono tabular-nums text-slate-600">
               <Clock className="h-3.5 w-3.5 text-slate-500" strokeWidth={1.75} aria-hidden="true" />
-              {chapter.estimatedMinutes} min
+              {chapter.estimatedMinutes} นาที
             </span>
           </div>
 
@@ -113,7 +113,7 @@ export function ChapterPage({
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                <span>Previous</span>
+                <span>บทก่อนหน้า</span>
               </span>
               <span className="mt-1 text-sm font-bold text-slate-950 group-hover:text-teal-900">
                 {prev.id} · {prev.title}
@@ -129,7 +129,7 @@ export function ChapterPage({
               className="group flex min-h-[76px] flex-col items-end justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-right transition-colors duration-150 hover:border-teal-500 hover:bg-[var(--color-accent-soft)]/50"
             >
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                <span>Next</span>
+                <span>บทถัดไป</span>
                 <ArrowRight
                   className="motion-safe-transform h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
                   strokeWidth={1.75}

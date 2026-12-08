@@ -58,7 +58,7 @@ export function CiCdPipelineDiagram() {
         </svg>
       </div>
       <figcaption className="border-t border-[var(--color-border)] bg-[var(--color-canvas)] px-4 py-2.5 text-center text-xs leading-relaxed text-slate-600">
-        Every commit runs typechecks, Vitest suites, and Docker image builds before auto-deploying to Vercel and Render.
+        ทุกการ push/PR จะรัน Typecheck, Vitest และทดลอง Build Dockerfile อัตโนมัติก่อน Auto-Deploy ขึ้น Vercel และ Render
       </figcaption>
     </figure>
   );

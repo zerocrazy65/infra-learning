@@ -1,33 +1,33 @@
 ---
 id: "01-04"
 module: "01-local-backend"
-moduleTitle: "Local Backend API"
+moduleTitle: "สร้าง Local Backend API"
 order: 7
-title: "Task CRUD API, Pagination & Vitest Integration Tests"
-subtitle: "Owner-scoped REST endpoints, status filters, and automated Supertest suites"
+title: "Task CRUD API, Pagination และทดสอบด้วย Vitest"
+subtitle: "เขียน REST API แบบตรวจสิทธิ์เจ้าของ (กัน IDOR), กรองสถานะ และรัน Supertest"
 estimatedMinutes: 35
 difficulty: "beginner"
 tools: ["Express", "Prisma", "Zod", "Vitest", "Supertest"]
 checklist:
-  - "Implement task.service.ts with user-scoped CRUD, status filtering, and pagination"
-  - "Implement task.controller.ts and task.routes.ts protected by requireAuth"
-  - "Configure vitest.config.ts and write health.test.ts + tasks.test.ts"
-  - "Run npm test and watch all backend tests pass"
+  - "เขียน task.service.ts ที่ล็อก userId ทุก query พร้อมกรอง status และแบ่งหน้า pagination"
+  - "สร้าง task.controller.ts และ task.routes.ts ที่ป้องกันด้วย requireAuth"
+  - "ตั้งค่า vitest.config.ts และเขียนเทสต์ health.test.ts + tasks.test.ts"
+  - "รัน npm run typecheck && npm test ให้ผ่านทั้งหมด"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-Authorization bugs—such as User A reading or deleting User B's task by guessing a task ID (IDOR: Insecure Direct Object Reference)—are among the most common vulnerabilities in real APIs. Scoping **every** query by `{ id: taskId, userId }` and verifying CRUD behavior automatically with Vitest + Supertest guarantees your API stays safe as you later add Redis caching and Docker containers.
+ช่องโหว่ด้านสิทธิ์ที่เจอบ่อยที่สุดใน API จริงคือ **IDOR (Insecure Direct Object Reference)** เช่น ผู้ใช้ A เดา ID งานของผู้ใช้ B แล้วสั่งแก้ไขหรือลบได้ การล็อกเงื่อนไข `{ id: taskId, userId }` ในทุก query และการเขียน Automated Test ด้วย Vitest + Supertest จะช่วยการันตีว่า API ของเราปลอดภัยอยู่เสมอแม้ตอนหลังจะเพิ่ม Redis และ Docker เข้ามา
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
-- **IDOR Prevention:** Never fetch a task by `id` alone when mutating or viewing—always enforce `where: { id: taskId, userId }` so users can only access their own records.
-- **Filtering & Pagination:** `GET /api/tasks?status=TODO&page=1&limit=10` returns `{ items, pagination: { page, limit, total, totalPages } }` instead of dumping unbounded rows.
-- **Vitest + Supertest:** Sends real HTTP requests directly against `app` (including middleware, Zod validation, cookies, and error handling) in milliseconds.
+- **ป้องกัน IDOR:** ห้ามดึง/แก้/ลบ Task ด้วย `id` อย่างเดียว ต้องตรวจ `where: { id: taskId, userId: req.user.id }` เสมอ โดย `userId` ต้องมาจาก JWT Cookie ที่ตรวจสอบแล้วเท่านั้น
+- **Filtering & Pagination:** `GET /api/tasks?status=TODO&page=1&limit=10` ส่งกลับ `{ items, pagination: { page, limit, total, totalPages } }` พร้อมล็อกเพดาน `limit` ไม่เกิน 50
+- **Vitest + Supertest:** ยิง HTTP Request จำลองเข้า Express `app` ตรง ๆ ครอบคลุมตั้งแต่ middleware, Zod validation, cookie ไปจนถึง error handler ภายในไม่กี่มิลลิวินาที
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### 1. Task Service (`src/services/task.service.ts`)
+### 1. เขียน Task Service (`src/services/task.service.ts`)
 
 ```ts
 import type { TaskPriority, TaskStatus } from '@prisma/client';
@@ -131,7 +131,7 @@ export async function deleteTask(userId: string, taskId: string) {
 }
 ```
 
-### 2. Task Controller & Routes (`src/controllers/task.controller.ts` & `src/routes/task.routes.ts`)
+### 2. เขียน Task Controller และ Routes (`src/controllers/task.controller.ts` & `src/routes/task.routes.ts`)
 
 ```ts
 // src/controllers/task.controller.ts
@@ -202,9 +202,9 @@ taskRouter.patch('/:id', validateBody(updateTaskSchema), patchTask);
 taskRouter.delete('/:id', removeTask);
 ```
 
-Mount `app.use('/api/tasks', taskRouter)` in `src/app.ts`.
+ผูก `app.use('/api/tasks', taskRouter)` ใน `src/app.ts`
 
-### 3. Configure Vitest (`vitest.config.ts`) & Write Tests
+### 3. ตั้งค่า Vitest (`vitest.config.ts`) และเขียนไฟล์เทสต์
 
 ```ts
 // apps/task-tracker/backend/vitest.config.ts
@@ -257,29 +257,27 @@ describe('Task routes auth guard', () => {
 });
 ```
 
-## Verification Checkpoint
-
-Run the backend test suite and TypeScript typecheck:
+## จุดตรวจสอบก่อนไปต่อ
 
 ```bash
 cd apps/task-tracker/backend
 npm run typecheck && npm test
 ```
 
-Expected: Both commands exit `0` with all Vitest specs passing.
+ผลลัพธ์ที่คาดหวัง: Typecheck และ Vitest ผ่านทั้งหมดโดยไม่มี error
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **ESM `.js` extensions in TypeScript (`NodeNext`):** With `"type": "module"` and `"moduleResolution": "NodeNext"`, relative imports inside `.ts` files must end in `.js` (e.g., `import { app } from './app.js'`). TypeScript resolves them to `.ts` at compile time and emits valid ESM paths for `node dist/server.js`.
+> **นามสกุล `.js` ใน import ของ TypeScript (`NodeNext`):** เมื่อใช้ `"type": "module"` คู่กับ `"moduleResolution": "NodeNext"` การ import ไฟล์ภายในต้องลงท้ายด้วย `.js` (เช่น `import { app } from './app.js'`) เพื่อให้ตอนคอมไพล์ไปรันด้วย `node dist/server.js` หาไฟล์เจอถูกต้อง
 
 > [!TIP]
-> In Chapter `03-01` (S3) and Chapter `03-02` (Redis), you will hook two small calls into `task.service.ts`: deleting orphaned S3 objects when a task is deleted, and reading/invalidating the Redis cache on `listTasks` / mutations.
+> ในบท `03-01` (S3) และ `03-02` (Redis) เราจะมาเติมจุดเชื่อมต่อเล็ก ๆ อีก 2 จุดใน `task.service.ts` / `task.controller.ts` คือการตามลบไฟล์บน S3 เมื่อลบงาน และการอ่าน/ล้างแคช Redis
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: What is an IDOR vulnerability and how did you prevent it in your Task API?
-"IDOR (Insecure Direct Object Reference) happens when an API checks authentication (`is the user logged in?`) but forgets ownership authorization (`does this task belong to this user?`). We prevent it by extracting `req.user.id` strictly from the verified JWT cookie—never from the request body—and including `userId: req.user.id` in every `findFirst` / `findMany` query."
+### Q: What is an IDOR vulnerability and how did you prevent it in your Task API? (ช่องโหว่ IDOR คืออะไร และป้องกันใน Task API ยังไง)
+"IDOR (Insecure Direct Object Reference) คือช่องโหว่ที่ API ตรวจแค่ว่าผู้ใช้ล็อกอินแล้วหรือยัง แต่ลืมตรวจว่าข้อมูลนั้นเป็นของเข จริงไหม เราป้องกันโดยดึง `req.user.id` จาก JWT Cookie ที่ผ่านการตรวจสอบลายเซ็นเท่านั้น (ไม่รับจาก body) และใส่ `userId: req.user.id` ในทุก `findFirst`/`findMany` query เสมอ"
 
-### Q: Why cap `limit` (e.g. `Math.min(50, limit)`) on paginated list endpoints?
-"Without an upper bound on `limit`, a malicious or buggy client can request `?limit=1000000`, causing a giant database query and JSON serialization spike that can OOM-crash a 512 MB Render container."
+### Q: Why enforce a maximum `limit` (e.g. `50`) on paginated endpoints? (ทำไมต้องจำกัดเพดาน `limit` บน Pagination API)
+"ถ้าไม่กำหนดเพดาน `limit` ฝั่ง client หรือผู้ไม่หวังดีอาจยิง `?limit=1000000` ทำให้ฐานข้อมูลและ Node.js ต้องโหลดและแปลง JSON ขนาดมหึมาจนเกิด Out-of-Memory (OOM) บนคอนเทนเนอร์ Render ที่มี RAM 512 MB ได้"

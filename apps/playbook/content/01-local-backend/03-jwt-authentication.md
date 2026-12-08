@@ -1,41 +1,41 @@
 ---
 id: "01-03"
 module: "01-local-backend"
-moduleTitle: "Local Backend API"
+moduleTitle: "สร้าง Local Backend API"
 order: 6
-title: "JWT Authentication with HttpOnly Cookies"
-subtitle: "Secure cookie sessions across *.katapat.dev vs localStorage Bearer trade-offs"
+title: "ระบบยืนยันตัวตน JWT ด้วย HttpOnly Cookie"
+subtitle: "จัดการคุกกี้ข้ามซับโดเมน *.katapat.dev อย่างปลอดภัย พร้อมเทียบกับ localStorage Bearer"
 estimatedMinutes: 35
 difficulty: "intermediate"
 tools: ["JWT", "bcryptjs", "cookie-parser", "HttpOnly Cookie", "CORS"]
 checklist:
-  - "Implement auth.service.ts with bcrypt password hashing and JWT sign/verify"
-  - "Implement auth.controller.ts setting HttpOnly; SameSite=Lax; Secure cookies with optional COOKIE_DOMAIN"
-  - "Add POST /api/auth/register, POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me"
-  - "Verify login sets Set-Cookie header and /api/auth/me returns the logged-in user"
+  - "เขียน auth.service.ts สำหรับแฮชรหัสผ่านด้วย bcrypt และเซ็น/ตรวจสอบ JWT"
+  - "เขียน auth.controller.ts ตั้งค่า HttpOnly; SameSite=Lax; Secure cookie พร้อมรองรับ COOKIE_DOMAIN"
+  - "สร้างครบ 4 เส้นทาง: POST /api/auth/register, /login, /logout และ GET /api/auth/me"
+  - "ทดสอบ login ด้วย curl -c และเช็ก /api/auth/me ด้วย curl -b ให้ผ่าน"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-Storing JWTs in `localStorage` is common in beginner tutorials, but any XSS script on the page can steal `localStorage.getItem('token')`. Storing the JWT inside an **`HttpOnly` Cookie** makes it invisible to JavaScript (`document.cookie` cannot read it). Because you own **`*.katapat.dev`**, placing the frontend at `tasks.katapat.dev` and backend at `api.tasks.katapat.dev` keeps both under the same parent site (`katapat.dev`), so `Domain=.katapat.dev; SameSite=Lax; Secure; HttpOnly` works cleanly across Safari, Chrome, and Firefox without third-party cookie blocking.
+การเก็บ JWT ใน `localStorage` เป็นวิธีที่พบบ่อยในบทเรียนทั่วไป แต่มีจุดอ่อนคือหากหน้าเว็บโดนช่องโหว่ XSS สคริปต์แปลกปลอมจะอ่าน `localStorage.getItem('token')` ไปใช้ได้ทันที การเปลี่ยนมาเก็บ JWT ไว้ใน **`HttpOnly` Cookie** จะซ่อน Token จาก JavaScript ฝั่งเบราว์เซอร์ทั้งหมด และเพราะคุณมีโดเมน **`*.katapat.dev`** การวาง Frontend ที่ `tasks.katapat.dev` และ Backend ที่ `api.tasks.katapat.dev` ทำให้ทั้งคู่อยู่ใต้ Root Domain เดียวกัน สามารถใช้ `Domain=.katapat.dev; SameSite=Lax; Secure; HttpOnly` ได้อย่างสมบูรณ์ทุกเบราว์เซอร์โดยไม่โดนบล็อก Third-party Cookie
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
-- **`HttpOnly`:** Prevents client-side JavaScript from reading the cookie (mitigates XSS token theft).
-- **`Secure`:** Ensures the browser transmits the cookie only over HTTPS (`true` in production, `false` on local `http://localhost`).
-- **`SameSite=Lax`:** Blocks cross-site POST/PUT/DELETE requests from attaching the cookie (strong baseline CSRF protection) while allowing normal top-level navigation.
-- **`Domain=.katapat.dev`:** Allows `api.tasks.katapat.dev` to set a cookie that the browser sends back when `tasks.katapat.dev` calls the API with `credentials: 'include'`.
+- **`HttpOnly`:** ปิดกั้นไม่ให้ JavaScript (`document.cookie`) อ่านค่าคุกกี้ได้ (กัน XSS ขโมย Token)
+- **`Secure`:** บังคับส่งคุกกี้ผ่าน HTTPS เท่านั้น (`true` บน Production, `false` ตอนรัน `http://localhost`)
+- **`SameSite=Lax`:** ป้องกันเว็บอื่นแอบยิงคำสั่ง POST/PUT/DELETE พร้อมแนบคุกกี้ของเรา (ช่วยกัน CSRF พื้นฐาน) แต่ยังรองรับการคลิกลิงก์เข้าเว็บปกติ
+- **`Domain=.katapat.dev`:** ให้ `api.tasks.katapat.dev` ตั้งคุกกี้ที่เบราว์เซอร์ยอมส่งกลับเมื่อ `tasks.katapat.dev` เรียก API ด้วย `credentials: 'include'`
 
-| Comparison | `HttpOnly` Cookie *(Used Here)* | `localStorage` + `Authorization: Bearer` |
+| หัวข้อเปรียบเทียบ | `HttpOnly` Cookie *(ใช้ในโปรเจกต์นี้)* | `localStorage` + `Authorization: Bearer` |
 |---|---|---|
-| **XSS Token Theft** | Protected (JS cannot read cookie) | Vulnerable (any injected script can read) |
-| **CSRF Risk** | Mitigated via `SameSite=Lax` + explicit CORS | Immune (browser never auto-sends headers) |
-| **Free-Tier Cross-Domain** | Needs shared parent domain (`*.katapat.dev`) OR Vercel `/api/*` rewrite proxy | Works across `*.vercel.app` ↔ `*.onrender.com` immediately |
-| **Logout** | Server calls `res.clearCookie()` | Client calls `localStorage.removeItem()` |
+| **ความปลอดภัยต่อ XSS** | สูง (JS อ่าน Token ไม่ได้) | เสี่ยง (สคริปต์ XSS อ่าน Token ออกไปได้) |
+| **ความเสี่ยง CSRF** | ป้องกันด้วย `SameSite=Lax` + CORS เจาะจง | ไม่โดน CSRF (เบราว์เซอร์ไม่แนบ header อัตโนมัติ) |
+| **การใช้งานข้ามโดเมน Free-Tier** | ใช้ Root Domain เดียวกัน (`*.katapat.dev`) หรือ Vercel `/api/*` rewrite proxy | ใช้งานข้าม `*.vercel.app` ↔ `*.onrender.com` ได้ทันที |
+| **การ Logout** | เซิร์ฟเวอร์สั่ง `res.clearCookie()` | ฝั่ง Client ลบออกจาก `localStorage` |
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### 1. Auth Service (`src/services/auth.service.ts`)
+### 1. เขียน Auth Service (`src/services/auth.service.ts`)
 
 ```ts
 import bcrypt from 'bcryptjs';
@@ -73,11 +73,10 @@ export async function registerUser(input: {
     throw new HttpError(409, 'Email is already registered');
   }
   const passwordHash = await bcrypt.hash(input.password, 12);
-  const user = await prisma.user.create({
+  return prisma.user.create({
     data: { email: input.email, name: input.name, passwordHash },
     select: { id: true, email: true, name: true, createdAt: true },
   });
-  return user;
 }
 
 export async function authenticateUser(email: string, password: string) {
@@ -91,7 +90,7 @@ export async function authenticateUser(email: string, password: string) {
 }
 ```
 
-### 2. Auth Middleware (`src/middleware/auth.middleware.ts`)
+### 2. เขียน Auth Middleware (`src/middleware/auth.middleware.ts`)
 
 ```ts
 import type { NextFunction, Request, Response } from 'express';
@@ -123,7 +122,7 @@ export function requireAuth(
 }
 ```
 
-### 3. Cookie Helper & Auth Controller (`src/controllers/auth.controller.ts`)
+### 3. เขียน Auth Controller พร้อมการตั้งค่าคุกกี้ (`src/controllers/auth.controller.ts`)
 
 ```ts
 import type { CookieOptions, Request, Response } from 'express';
@@ -183,7 +182,7 @@ export async function me(req: AuthenticatedRequest, res: Response) {
 }
 ```
 
-### 4. Auth Routes with Stricter Rate Limit (`src/routes/auth.routes.ts`)
+### 4. เส้นทาง Auth พร้อม Rate Limit เข้มข้น (`src/routes/auth.routes.ts`)
 
 ```ts
 import { Router } from 'express';
@@ -214,11 +213,11 @@ authRouter.post('/logout', logout);
 authRouter.get('/me', requireAuth, me);
 ```
 
-Mount `app.use('/api/auth', authRouter)` in `src/app.ts`.
+ผูก `app.use('/api/auth', authRouter)` ลงใน `src/app.ts`
 
-## Verification Checkpoint
+## จุดตรวจสอบก่อนไปต่อ
 
-Test the full cookie lifecycle using `curl`'s cookie jar (`-c` saves cookies, `-b` sends them back):
+ทดสอบวงจร Cookie ทั้งหมดด้วย `curl` (`-c` บันทึกคุกกี้, `-b` แนบคุกกี้กลับ):
 
 ```bash
 curl -i -c /tmp/cookies.txt -X POST http://localhost:4000/api/auth/login \
@@ -228,20 +227,20 @@ curl -i -c /tmp/cookies.txt -X POST http://localhost:4000/api/auth/login \
 curl -i -b /tmp/cookies.txt http://localhost:4000/api/auth/me
 ```
 
-Expected: Login responds `200 OK` with `Set-Cookie: task_tracker_token=...; HttpOnly; SameSite=Lax`, and `/api/auth/me` returns the demo user JSON.
+ผลลัพธ์ที่คาดหวัง: `/login` ตอบ `200 OK` พร้อม header `Set-Cookie: task_tracker_token=...; HttpOnly; SameSite=Lax` และ `/api/auth/me` ส่งข้อมูลผู้ใช้กลับมา
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **Cookie disappears on `res.clearCookie()` in Production:** `clearCookie` MUST pass the exact same `path` and `domain` (`COOKIE_DOMAIN=.katapat.dev`) that were used in `res.cookie()`. Otherwise the browser keeps the original cookie alive!
+> **Logout แล้วคุกกี้ไม่หายบน Production:** คำสั่ง `res.clearCookie()` ต้องส่ง `path` และ `domain` (`COOKIE_DOMAIN=.katapat.dev`) ให้ตรงกับตอน `res.cookie()` เป๊ะ ไม่อย่างนั้นเบราว์เซอร์จะถือว่าเป็นคนละตัวและไม่ลบคุกกี้เดิม
 
 > [!WARNING]
-> **Local dev `COOKIE_DOMAIN` must be blank:** Never set `COOKIE_DOMAIN=.katapat.dev` while developing on `localhost`—browsers reject cookies whose `Domain` does not match `localhost`. Leave `COOKIE_DOMAIN=` empty locally.
+> **ตอนรันในเครื่องต้องเว้น `COOKIE_DOMAIN=` ว่างไว้เสมอ:** ห้ามใส่ `COOKIE_DOMAIN=.katapat.dev` ตอนพัฒนาบน `localhost` เพราะเบราว์เซอร์จะปฏิเสธคุกกี้ที่โดเมนไม่ตรงกับ `localhost`
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: Why choose `HttpOnly` cookies over `localStorage` for storing JWTs, and what deployment detail did it require?
-"Storing JWTs in `localStorage` exposes them to any XSS script running on the page. Placing the JWT inside an `HttpOnly; Secure; SameSite=Lax` cookie blocks JavaScript access completely while protecting against most CSRF attacks. On free-tier subdomains like `vercel.app` and `onrender.com`, browsers treat them as different sites and block third-party cookies—so we solve this cleanly either by attaching custom subdomains under the same root domain (`tasks.katapat.dev` and `api.tasks.katapat.dev` with `Domain=.katapat.dev`) or by proxying `/api/*` through Vercel rewrites."
+### Q: Why choose `HttpOnly` cookies over `localStorage` for storing JWTs, and what deployment setup did it require? (ทำไมเลือก `HttpOnly` Cookie แทน `localStorage` และต้องจัดการเรื่อง Deploy ยังไง)
+"การเก็บ JWT ใน `localStorage` เสี่ยงถูกขโมยหากมีช่องโหว่ XSS แต่การเก็บใน `HttpOnly; Secure; SameSite=Lax` Cookie จะกัน JavaScript ไม่ให้เข้าถึง Token ได้เลย ส่วนข้อจำกัดเวลา Deploy ข้ามโดเมนฟรี (`*.vercel.app` กับ `*.onrender.com`) ที่เบราว์เซอร์บล็อก Third-party Cookie เราแก้ได้อย่างสะอาดด้วยการผูกซับโดเมนใต้โดเมนหลักเดียวกันคือ `tasks.katapat.dev` และ `api.tasks.katapat.dev` คู่กับ `Domain=.katapat.dev` (หรือใช้ Vercel `/api/*` rewrite proxy)"
 
-### Q: Why return `"Invalid email or password"` for both unknown emails and wrong passwords?
-"Returning different error messages ('User not found' vs 'Wrong password') enables **account enumeration**, letting attackers discover which emails are registered on your service."
+### Q: Why return `"Invalid email or password"` for both missing users and wrong passwords? (ทำไมจึงตอบข้อความ error เดียวกันทั้งกรณีไม่มีอีเมลและรหัสผ่านผิด)
+"ถ้าตอบแยกกันว่า 'ไม่พบอีเมลนี้' กับ 'รหัสผ่านผิด' จะเกิดช่องโหว่ **Account Enumeration** ทำให้ผู้โจมตีไล่สุ่มเช็กได้ว่าอีเมลไหนสมัครสมาชิกไว้บนระบบบ้าง"

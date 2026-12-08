@@ -59,7 +59,7 @@ export function PresignedUploadDiagram() {
         </svg>
       </div>
       <figcaption className="border-t border-[var(--color-border)] bg-[var(--color-canvas)] px-4 py-2.5 text-center text-xs leading-relaxed text-slate-600">
-        Direct-to-storage Presigned PUT uploads protect Render&apos;s 512 MB RAM ceiling while keeping buckets 100% private.
+        การอัปโหลดตรงด้วย Presigned PUT URL ช่วยไม่ให้ไฟล์วิ่งผ่าน RAM 512 MB ของ Render พร้อมเก็บ Bucket เป็น Private 100%
       </figcaption>
     </figure>
   );

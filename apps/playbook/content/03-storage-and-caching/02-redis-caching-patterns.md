@@ -1,45 +1,45 @@
 ---
 id: "03-02"
 module: "03-storage-and-caching"
-moduleTitle: "Object Storage & Caching"
+moduleTitle: "Object Storage และ Redis Cache"
 order: 11
-title: "Redis Cache-Aside Pattern & Graceful Degradation"
-subtitle: "Cache GET /api/tasks with 60s TTL, clean invalidation, and safe DB fallback"
+title: "Redis Cache-Aside Pattern และ Graceful Degradation"
+subtitle: "แคชรายการ Task ด้วย TTL 60 วิ, ล้างแคชเมื่อแก้ข้อมูล และไม่ให้แอปล่มเมื่อ Redis ล่ม"
 estimatedMinutes: 30
 difficulty: "intermediate"
 tools: ["Redis", "ioredis", "Upstash", "Cache-Aside Pattern"]
 diagram: "cache-aside"
 checklist:
-  - "Run local Redis 7 container and connect via src/config/redis.ts"
-  - "Implement Cache-Aside read (60s TTL) on GET /api/tasks keyed per user and query"
-  - "Invalidate user task cache keys on task create, update, delete, and attachment mutations"
-  - "Stop the Redis container and verify GET /api/tasks still returns 200 OK from PostgreSQL"
+  - "รันคอนเทนเนอร์ Redis 7 ในเครื่องและเชื่อมต่อผ่าน src/config/redis.ts"
+  - "ทำ Cache-Aside (TTL 60s) บน GET /api/tasks แยกตาม userId และ queryHash"
+  - "ล้างแคชของผู้ใช้ทันทีเมื่อสร้าง แก้ไข ลบ Task หรืออัปเดตไฟล์แนบ"
+  - "ลองปิดคอนเทนเนอร์ Redis แล้วทดสอบว่า GET /api/tasks ยังตอบ 200 OK จาก PostgreSQL ได้ปกติ"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-Caching is one of the easiest ways to cut database latency from ~40 ms (over WAN to Neon) down to <5 ms—**and** one of the easiest ways to break an app if done poorly! The two mistakes interviewers watch for are:
-1. **Stale data** because you forgot to invalidate the cache after a `POST`/`PATCH`/`DELETE`.
-2. **Single point of failure** where Redis going down crashes your entire Express API instead of falling back gracefully to PostgreSQL.
+Caching เป็นวิธีที่ง่ายที่สุดในการลดเวลาตอบสนองฐานข้อมูลจาก ~40 ms (ผ่านเน็ตไป Neon) เหลือ <5 ms **แต่** ก็เป็นจุดที่ทำระบบพังง่ายมากหากเขียนไม่รอบคอบ สองข้อผิดพลาดที่ผู้สัมภาษณ์ชอบถามคือ:
+1. **ข้อมูลเก่าค้าง (Stale Data)** เพราะลืมล้างแคชหลังมีการ `POST`/`PATCH`/`DELETE`
+2. **Single Point of Failure** ที่พอ Redis ล่มแล้ว Express พังตามทั้งระบบ แทนที่จะ fallback กลับไปอ่าน PostgreSQL อย่างราบรื่น
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
 - **Cache-Aside (Lazy Loading):**
-  1. App checks Redis (`GET tasks:{userId}:{queryHash}`).
-  2. **Cache Hit:** Return parsed JSON immediately (add response header `X-Cache: HIT` so you can verify it!).
-  3. **Cache Miss:** Query PostgreSQL, store JSON in Redis with `EX 60` (60-second TTL), return data (`X-Cache: MISS`).
-- **Write Invalidation:** Whenever the user creates/edits/deletes a task or attachment, delete all keys matching `tasks:{userId}:*` using non-blocking `SCAN` (or a per-user version counter!).
-- **Graceful Degradation:** Wrap every Redis call in `try/catch` with a short connect timeout (`maxRetriesPerRequest: 1`, `connectTimeout: 2000`) so if Upstash hits its daily free-tier command cap or restarts, requests fall back to PostgreSQL seamlessly.
+  1. แอปเช็ก Redis ก่อน (`GET tasks:{userId}:{queryHash}`)
+  2. **Cache Hit:** ส่ง JSON กลับทันที (แนบ header `X-Cache: HIT` ไว้ให้ตรวจได้ง่าย!)
+  3. **Cache Miss:** ไปอ่าน PostgreSQL, เก็บลง Redis ด้วย `EX 60` (TTL 60 วินาที), แล้วส่งผลลัพธ์กลับ (`X-Cache: MISS`)
+- **Write Invalidation:** ทุกครั้งที่ผู้ใช้สร้าง/แก้/ลบ Task หรือไฟล์แนบ ให้ลบคีย์ที่ขึ้นต้นด้วย `tasks:{userId}:*` ด้วยคำสั่ง `SCAN` (แบบไม่บล็อก Redis)
+- **Graceful Degradation:** ครอบทุกคำสั่ง Redis ด้วย `try/catch` และตั้ง timeout สั้น (`maxRetriesPerRequest: 1`, `connectTimeout: 2000`) เพื่อให้แม้ Upstash หมดโควตารายวันหรือรีสตาร์ต แอปก็ยังใช้งานได้ 100%
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### 1. Run Local Redis 7 Container
+### 1. รันคอนเทนเนอร์ Redis 7 ในเครื่อง
 
 ```bash
 docker run -d --name task-tracker-redis -p 6379:6379 redis:7-alpine
 ```
 
-### 2. Resilient Redis Client (`src/config/redis.ts`)
+### 2. สร้าง Resilient Redis Client (`src/config/redis.ts`)
 
 ```ts
 import Redis from 'ioredis';
@@ -52,10 +52,10 @@ if (env.REDIS_URL) {
     maxRetriesPerRequest: 1,
     connectTimeout: 2000,
     lazyConnect: true,
-    // Upstash uses rediss:// (TLS) automatically with ioredis
+    // Upstash ใช้ rediss:// (TLS) ซึ่ง ioredis รองรับอัตโนมัติ
   });
   redis.on('error', () => {
-    // Prevent unhandled error crashes; individual ops catch and fall back
+    // ป้องกัน unhandled error crash; แต่ละฟังก์ชันจะ catch แล้ว fallback เอง
   });
 }
 
@@ -106,7 +106,7 @@ export async function invalidateUserTaskCache(userId: string) {
 }
 ```
 
-### 3. Integrate Cache-Aside into `task.controller.ts`
+### 3. ผูก Cache-Aside เข้ากับ `task.controller.ts`
 
 ```ts
 import crypto from 'node:crypto';
@@ -122,40 +122,40 @@ function taskCacheKey(userId: string, query: { status?: string; page: number; li
 }
 ```
 
-In `getTasks`:
-1. Compute `key = taskCacheKey(req.user!.id, { status, page, limit })`.
-2. Check `const cached = await cacheGet(key)`. If found, set `res.setHeader('X-Cache', 'HIT')` and return `res.json(cached)`.
-3. Otherwise query `listTasks(...)`, call `await cacheSet(key, data, 60)`, set `res.setHeader('X-Cache', 'MISS')`, and return `res.json(data)`.
+ใน `getTasks`:
+1. สร้าง `key = taskCacheKey(req.user!.id, { status, page, limit })`
+2. ตรวจ `const cached = await cacheGet(key)` ถ้าเจอให้ใส่ `res.setHeader('X-Cache', 'HIT')` แล้วส่งกลับทันที
+3. ถ้าไม่เจอให้เรียก `listTasks(...)`, เก็บลงแคช `await cacheSet(key, data, 60)`, ใส่ `res.setHeader('X-Cache', 'MISS')` แล้วส่งกลับ
 
-In `postTask`, `patchTask`, `removeTask`, and attachment add/delete controllers:
-- Call `await invalidateUserTaskCache(req.user!.id)` immediately after the database mutation succeeds.
+ใน `postTask`, `patchTask`, `removeTask` รวมถึงตอนเพิ่ม/ลบไฟล์แนบ:
+- เรียก `await invalidateUserTaskCache(req.user!.id)` ทันทีหลังอัปเดตฐานข้อมูลสำเร็จ
 
-## Verification Checkpoint
+## จุดตรวจสอบก่อนไปต่อ
 
-Run two back-to-back `GET /api/tasks` requests with your saved cookie jar and inspect `X-Cache`:
+ยิง `GET /api/tasks` ติดกัน 2 ครั้งแล้วเช็ก header `X-Cache`:
 
 ```bash
 curl -i -b /tmp/cookies.txt http://localhost:4000/api/tasks | grep -i x-cache
 curl -i -b /tmp/cookies.txt http://localhost:4000/api/tasks | grep -i x-cache
 ```
 
-Expected:
-- First request: `x-cache: MISS`
-- Second request (within 60s): `x-cache: HIT`
-- Now run `docker stop task-tracker-redis` and curl again → still returns `200 OK` with `x-cache: MISS`, and `/api/health` reports `"redis":"degraded"`. Restart with `docker start task-tracker-redis`.
+ผลลัพธ์ที่คาดหวัง:
+- รอบแรก: `x-cache: MISS`
+- รอบสอง (ภายใน 60 วิ): `x-cache: HIT`
+- ทดลองสั่ง `docker stop task-tracker-redis` แล้วยิงซ้ำ → ยังต้องตอบ `200 OK` (`x-cache: MISS`) และ `/api/health` รายงาน `"redis":"degraded"` เสร็จแล้วค่อยเปิดกลับด้วย `docker start task-tracker-redis`
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **Using `KEYS tasks:*` in production Redis:** `KEYS` blocks the single-threaded Redis event loop across the entire keyspace. Always use incremental `SCAN` (or a per-user cache version key) for pattern invalidation.
+> **ห้ามใช้คำสั่ง `KEYS tasks:*` บน Production Redis:** คำสั่ง `KEYS` จะบล็อก single-threaded event loop ของ Redis ทั้งเซิร์ฟเวอร์ ให้ใช้ `SCAN` แบบแบ่งชุดเสมอ
 
 > [!WARNING]
-> **Forgetting query parameters in the cache key:** If you key only by `tasks:{userId}`, requesting `?status=DONE` after `?status=TODO` returns the wrong filtered list! Always hash `{ status, page, limit }` into the key.
+> **ลืมรวม Query Parameters ไว้ใน Cache Key:** ถ้าตั้งคีย์แค่ `tasks:{userId}` พอผู้ใช้กรอง `?status=DONE` ต่อจาก `?status=TODO` จะได้ข้อมูลผิดชุดทันที ต้องแฮช `{ status, page, limit }` รวมในคีย์เสมอ
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: Explain the Cache-Aside pattern and how you handle cache invalidation.
-"In Cache-Aside, the application reads Redis first; on a miss, it queries PostgreSQL, populates Redis with a 60-second TTL, and returns the result. On any write (`POST`/`PATCH`/`DELETE` task or attachment mutation), we actively invalidate that user's `tasks:{userId}:*` keys via `SCAN` + `DEL`. The 60-second TTL acts as a safety net so even if an invalidation fails, stale data expires quickly."
+### Q: Explain the Cache-Aside pattern and how you handle cache invalidation. (อธิบาย Cache-Aside และวิธีล้างแคช)
+"ใน Cache-Aside แอปจะอ่าน Redis ก่อน ถ้าพลาด (Miss) ค่อยไปอ่าน PostgreSQL แล้วเขียนเก็บลง Redis ด้วย TTL 60 วินาที เมื่อมีการสร้าง แก้ไข หรือลบข้อมูล เราจะล้างคีย์ `tasks:{userId}:*` ของผู้ใช้นั้นทันทีด้วย `SCAN` + `DEL` โดยมี TTL 60 วิเป็นตาข่ายนิรภัยกันข้อมูลค้างอีกชั้น"
 
-### Q: Why did you build graceful degradation around Redis?
-"A cache should accelerate reads, never become a single point of failure. By configuring short timeouts and catching Redis errors around `get`/`set`/`scan`, a Redis outage or Upstash free-tier rate limit degrades latency slightly while keeping 100% availability backed by PostgreSQL."
+### Q: Why build graceful degradation around Redis? (ทำไมต้องทำ Graceful Degradation ครอบ Redis)
+"Cache มีหน้าที่เร่งความเร็วการอ่าน ไม่ใช่จุดตายของระบบ (Single Point of Failure) การตั้ง timeout สั้นและจับ error ทุกคำสั่ง Redis ทำให้แม้ Redis ล่มหรือชนโควตาฟรีของ Upstash แอปก็แค่ช้าลงเล็กน้อยแต่ยังทำงานได้ 100% บน PostgreSQL"

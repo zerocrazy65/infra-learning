@@ -1,60 +1,60 @@
 ---
 id: "00-03"
 module: "00-roadmap"
-moduleTitle: "Roadmap & Architecture"
+moduleTitle: "ภาพรวมและสถาปัตยกรรมระบบ"
 order: 3
-title: "Monorepo Layout, Secrets & 12-Factor Workflow"
-subtitle: "Understand apps/task-tracker folder anatomy, .env boundaries, and Git discipline"
+title: "โครงสร้าง Monorepo, การจัดการ .env และ Git Workflow"
+subtitle: "ทำความเข้าใจโครงสร้างโฟลเดอร์ apps/task-tracker กติกา Secrets และหลัก 12-Factor App"
 estimatedMinutes: 20
 difficulty: "beginner"
 tools: ["Git", ".env", "Monorepo", "12-Factor App"]
 checklist:
-  - "Inspect the pre-scaffolded apps/task-tracker directory layout"
-  - "Understand the difference between .env (secret, gitignored) and .env.example (committed template)"
-  - "Understand why backend separates routes, controllers, services, middleware, and config"
-  - "Create apps/task-tracker/.env.example with every shared environment variable documented"
+  - "สำรวจโครงสร้างไฟล์ทั้งหมดที่วางโครงไว้ใน apps/task-tracker/"
+  - "เข้าใจความต่างระหว่าง .env (ความลับ, อยู่ใน .gitignore) กับ .env.example (เทมเพลตที่ commit ขึ้น Git)"
+  - "เข้าใจเหตุผลที่ Backend แยกชั้น routes, controllers, services, middleware และ config"
+  - "เติมไฟล์ apps/task-tracker/.env.example ให้ครบทุกตัวแปรสภาพแวดล้อม"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-Clean project structure is not about aesthetics—it makes Docker build contexts smaller, keeps frontend secrets separate from backend secrets, and allows Vercel (`apps/task-tracker/frontend`) and Render (`apps/task-tracker/backend`) to deploy independently from the same Git repository without colliding.
+การจัดโครงสร้างโฟลเดอร์ให้เป็นระเบียบไม่ได้ทำเพื่อความสวยงามอย่างเดียว แต่ช่วยให้ Docker build context มีขนาดเล็ก แยกความลับระหว่าง Frontend กับ Backend ชัดเจน และทำให้ Vercel (`apps/task-tracker/frontend`) กับ Render (`apps/task-tracker/backend`) แยกกัน Deploy จาก Git repo เดียวได้อย่างอิสระ
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
-- **Monorepo (`apps/task-tracker/`):** Keeps `frontend/`, `backend/`, `nginx/`, and `docker-compose.yml` versioned together so API contract changes and frontend updates stay atomic in one PR.
-- **Layered Backend Architecture:**
-  - `config/` — startup clients (`env.ts`, `prisma.ts`, `redis.ts`, `s3.ts`)
-  - `middleware/` — cross-cutting concerns (`auth`, `validate`, `error`)
-  - `routes/` — HTTP path & middleware wiring
-  - `controllers/` — HTTP request/response translation (`req`, `res`, cookies, status codes)
-  - `services/` — pure business logic & data access (testable without Express)
-- **`.env` vs `.env.example`:** Real credentials live only in `.env` (gitignored) and cloud dashboards. `.env.example` commits the exact key names and safe placeholder values so anyone cloning the repo knows what is required.
+- **Monorepo (`apps/task-tracker/`):** เก็บ `frontend/`, `backend/`, `nginx/` และ `docker-compose.yml` ไว้ด้วยกัน เพื่อให้การแก้ API และ Frontend อัปเดตพร้อมกันใน PR เดียว
+- **การแยกชั้นของ Backend (Layered Architecture):**
+  - `config/` — ตัวเชื่อมต่อตอนสตาร์ต (`env.ts`, `prisma.ts`, `redis.ts`, `s3.ts`)
+  - `middleware/` — ลอจิกที่ใช้ร่วมกันทุก route (`auth`, `validate`, `error`)
+  - `routes/` — กำหนด path และต่อ middleware
+  - `controllers/` — รับ-ส่ง HTTP (`req`, `res`, cookies, status code)
+  - `services/` — Business logic และคำสั่งฐานข้อมูลล้วน ๆ (เทสต์แยกง่าย)
+- **`.env` กับ `.env.example`:** รหัสผ่านและคีย์จริงอยู่ใน `.env` (ห้าม commit) และหน้าตั้งค่าของ Cloud เท่านั้น ส่วน `.env.example` เก็บชื่อตัวแปรและค่าตัวอย่างเพื่อให้รู้ว่าต้องใส่อะไรบ้าง
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### 1. Inspect Your Pre-Scaffolded Workspace
+### 1. สำรวจโครงสร้างโฟลเดอร์ที่เตรียมไว้แล้ว
 
-From the repository root, inspect `apps/task-tracker/`:
+รันคำสั่งนี้จาก Root ของ Repo:
 
 ```bash
 find apps/task-tracker -maxdepth 3 | sort
 ```
 
-You will see three clean top-level zones:
+โครงสร้างหลักแบ่งเป็น 3 ส่วนชัดเจน:
 
 ```text
 apps/task-tracker/
-├── docker-compose.yml     # Orchestrates all 6 local containers
-├── .env.example           # Shared Compose env template
+├── docker-compose.yml     # รันทั้ง 6 คอนเทนเนอร์พร้อมกันในเครื่อง
+├── .env.example           # เทมเพลตตัวแปรทั้งหมดสำหรับ Compose
 ├── nginx/
-│   └── nginx.conf         # Local reverse proxy (/ and /api)
-├── backend/               # Independent Node/Express/Prisma package (Render root dir)
-└── frontend/              # Independent React/Vite/Tailwind package (Vercel root dir)
+│   └── nginx.conf         # Reverse Proxy ในเครื่อง (/ และ /api)
+├── backend/               # แพ็กเกจ Node/Express/Prisma อิสระ (Render Root Directory)
+└── frontend/              # แพ็กเกจ React/Vite/Tailwind อิสระ (Vercel Root Directory)
 ```
 
-### 2. Define the Root `.env.example` Template
+### 2. เติมเทมเพลต `apps/task-tracker/.env.example`
 
-When you begin Phase 4, populate `apps/task-tracker/.env.example` first so every service agrees on variable names:
+เมื่อเริ่มลงมือทำใน Phase 4 ให้เติมไฟล์นี้ก่อนเพื่อให้ทุกเซอร์วิสใช้ชื่อตัวแปรตรงกัน:
 
 ```bash
 # apps/task-tracker/.env.example
@@ -92,38 +92,38 @@ VITE_API_URL=http://localhost:4000
 ```
 
 > [!WARNING]
-> Notice why there are **two** S3 endpoint vars (`S3_ENDPOINT` and `S3_PUBLIC_ENDPOINT`): inside Docker Compose, the backend reaches MinIO at `http://minio:9000`, whereas your **browser** uploading via a Presigned URL cannot resolve the Docker hostname `minio`—it must hit `http://localhost:9000`! In Cloudflare R2 production, both use the same R2 endpoint.
+> สังเกตว่าทำไมมีทั้ง `S3_ENDPOINT` และ `S3_PUBLIC_ENDPOINT`: ใน Docker Compose ตัว Backend คุยกับ MinIO ผ่านชื่อ `http://minio:9000` แต่ **เบราว์เซอร์ของผู้ใช้** ที่ต้องอัปโหลดผ่าน Presigned URL ไม่รู้จักชื่อ `minio` — ต้องยิงไปที่ `http://localhost:9000` แทน! (ส่วนตอนขึ้น Cloudflare R2 ทั้งสองค่าจะเหมือนกัน)
 
-### 3. Follow Clean Git Discipline
+### 3. วินัยการ Commit บน Git
 
-Make small, atomic commits at the end of each chapter using Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`), and **never** stage `.env`:
+ทำ commit เล็ก ๆ ชัดเจนเมื่อจบแต่ละบทด้วยรูปแบบ Conventional Commits (`feat:`, `fix:`, `chore:`, `test:`) และตรวจสอบเสมอว่า `.env` ถูก ignore อยู่:
 
 ```bash
 git check-ignore -v apps/task-tracker/.env
 ```
 
-## Verification Checkpoint
+## จุดตรวจสอบก่อนไปต่อ
 
-Confirm `.gitignore` ignores `.env` files at any nesting depth:
+ยืนยันว่า `.gitignore` ป้องกันไฟล์ `.env` ในโฟลเดอร์ย่อยได้จริง:
 
 ```bash
 git check-ignore -v apps/task-tracker/backend/.env
 ```
 
-Expected: Output points to `.gitignore` matching `.env`.
+ผลลัพธ์ที่คาดหวัง: แสดงบรรทัดใน `.gitignore` ที่จับคู่กับ `.env`
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **Putting secrets into `VITE_*` variables:** Anything prefixed with `VITE_` is statically baked into the browser JavaScript bundle by Vite and is visible to anyone inspecting DevTools. **Never** put `DATABASE_URL`, `JWT_SECRET`, or `S3_SECRET_ACCESS_KEY` in `frontend/.env`.
+> **ใส่คีย์ลับไว้ในตัวแปรขึ้นต้นด้วย `VITE_`:** ค่าทุกอย่างที่ขึ้นต้นด้วย `VITE_` จะถูกฝังลงในไฟล์ JavaScript ฝั่งเบราว์เซอร์ตอน build ใครเปิด DevTools ก็เห็นหมด ห้ามใส่ `DATABASE_URL`, `JWT_SECRET` หรือ `S3_SECRET_ACCESS_KEY` ใน `frontend/.env` เด็ดขาด
 
 > [!TIP]
-> Generate a strong local/production `JWT_SECRET` in one command: `openssl rand -hex 32`.
+> สุ่มสร้าง `JWT_SECRET` ที่ปลอดภัยได้ในคำสั่งเดียว: `openssl rand -hex 32`
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: Why keep `frontend/` and `backend/` in a monorepo instead of two separate Git repositories?
-"For a small full-stack team or solo portfolio project, a monorepo keeps API contract changes, Prisma schema updates, Docker Compose orchestration, and CI workflows synchronized in single atomic commits. Because `frontend/` and `backend/` each have their own `package.json` and `Dockerfile`, Vercel and Render can still deploy them independently by setting each platform's Root Directory."
+### Q: Why keep `frontend/` and `backend/` in a monorepo instead of separate repositories? (ทำไมเก็บ Frontend และ Backend ใน Monorepo เดียวกัน)
+"สำหรับโปรเจกต์ Full-Stack ขนาดเล็กถึงกลาง Monorepo ทำให้การแก้ API contract, Prisma schema, `docker-compose.yml` และ CI อัปเดตสอดคล้องกันใน commit เดียว ขณะที่ทั้ง `frontend/` และ `backend/` ยังมี `package.json` และ `Dockerfile` แยกของตัวเอง ทำให้ Vercel และ Render ยังคง Deploy แยกอิสระผ่านการตั้งค่า Root Directory ได้"
 
-### Q: What happens if someone accidentally commits a `.env` file to GitHub?
-"Simply deleting the file in a follow-up commit is not enough because the secret remains permanently in Git history. You must immediately **rotate every exposed credential** (DB password, JWT secret, S3 keys), then optionally purge the file from history with `git filter-repo`."
+### Q: What must you do if a `.env` file is accidentally committed and pushed to GitHub? (ถ้าเผลอ push `.env` ขึ้น GitHub ต้องทำอย่างไร)
+"แค่ลบไฟล์ใน commit ถัดไปไม่พอ เพราะความลับยังค้างอยู่ใน Git history ตลอดไป สิ่งแรกที่ต้องทำทันทีคือ **เปลี่ยน/หมุนรหัสผ่านและคีย์ทั้งหมดที่หลุดออกไป (Rotate Secrets)** เช่น DB password, JWT secret, R2 keys แล้วค่อยล้างไฟล์ออกจาก history ด้วย `git filter-repo`"

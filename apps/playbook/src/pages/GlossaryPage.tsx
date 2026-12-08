@@ -16,12 +16,19 @@ const CATEGORIES: Array<{
   label: string;
   Icon: typeof LayoutGrid;
 }> = [
-  { id: 'all', label: 'All', Icon: LayoutGrid },
-  { id: 'tool', label: 'Tools', Icon: Wrench },
-  { id: 'port', label: 'Ports', Icon: Plug },
-  { id: 'env', label: 'Env Vars', Icon: KeyRound },
-  { id: 'command', label: 'CLI Commands', Icon: Terminal },
+  { id: 'all', label: 'ทั้งหมด', Icon: LayoutGrid },
+  { id: 'tool', label: 'เครื่องมือ', Icon: Wrench },
+  { id: 'port', label: 'พอร์ต (Ports)', Icon: Plug },
+  { id: 'env', label: 'ตัวแปร Env', Icon: KeyRound },
+  { id: 'command', label: 'คำสั่ง CLI', Icon: Terminal },
 ];
+
+const CATEGORY_LABEL: Record<GlossaryEntry['category'], string> = {
+  tool: 'เครื่องมือ',
+  port: 'พอร์ต',
+  env: 'ตัวแปร Env',
+  command: 'คำสั่ง CLI',
+};
 
 export function GlossaryPage() {
   const [category, setCategory] = useState<'all' | GlossaryEntry['category']>('all');
@@ -34,19 +41,19 @@ export function GlossaryPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <header className="border-b border-[var(--color-border)] pb-6">
-        <h1 className="text-2xl font-bold tracking-[-0.025em] text-slate-950 sm:text-3xl">
-          Glossary &amp; Quick Reference
+        <h1 className="text-2xl font-bold tracking-[-0.02em] text-slate-950 sm:text-3xl">
+          คลังคำศัพท์ พอร์ต และคำสั่งอ้างอิงด่วน (Glossary)
         </h1>
-        <p className="mt-2 max-w-[65ch] text-base leading-[1.75] text-slate-600">
-          Fast lookup for every tool, local port, environment variable, and
-          Docker/Prisma command used in Personal Task &amp; File Tracker.
+        <p className="mt-2 max-w-[65ch] text-base leading-[1.8] text-slate-600">
+          สรุปเครื่องมือ, เลขพอร์ตในเครื่อง, Environment Variables และคำสั่ง
+          Docker/Prisma ที่ใช้จริงตลอดโปรเจกต์ Personal Task &amp; File Tracker
         </p>
       </header>
 
       <div
         className="flex flex-wrap gap-2"
         role="tablist"
-        aria-label="Filter glossary by category"
+        aria-label="กรองหมวดหมู่คำศัพท์"
       >
         {CATEGORIES.map(({ id, label, Icon }) => (
           <button
@@ -77,11 +84,11 @@ export function GlossaryPage() {
               <h2 className="font-mono text-sm font-bold text-slate-950 sm:text-base">
                 {entry.term}
               </h2>
-              <span className="rounded-md border border-[var(--color-border)] bg-[var(--color-canvas)] px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-slate-600">
-                {entry.category}
+              <span className="rounded-md border border-[var(--color-border)] bg-[var(--color-canvas)] px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                {CATEGORY_LABEL[entry.category]}
               </span>
             </div>
-            <p className="mt-2.5 text-sm leading-[1.8] text-slate-700">
+            <p className="mt-2.5 text-sm leading-[1.82] text-slate-700">
               {entry.summary}
             </p>
             {entry.example && (
@@ -95,7 +102,7 @@ export function GlossaryPage() {
               to={entry.chapterPath}
               className="mt-3.5 inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-teal-800 underline decoration-teal-300 underline-offset-2 hover:text-teal-950"
             >
-              <span>Read full chapter</span>
+              <span>อ่านบทเรียนฉบับเต็ม</span>
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </article>

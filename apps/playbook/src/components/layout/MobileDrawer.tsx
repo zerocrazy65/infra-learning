@@ -35,13 +35,13 @@ export function MobileDrawer({ open, onClose, progress }: MobileDrawerProps) {
       <aside className="relative z-10 flex h-full w-[86vw] max-w-xs flex-col border-r border-[var(--color-border)] bg-[var(--color-surface)] shadow-2xl">
         <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3.5">
           <span className="text-sm font-bold text-slate-950">
-            Playbook Navigation
+            สารบัญบทเรียน
           </span>
           <button
             type="button"
             onClick={onClose}
             className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-[var(--color-surface-subtle)] hover:text-slate-950"
-            aria-label="Close navigation menu"
+            aria-label="ปิดเมนูบทเรียน"
           >
             <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           </button>

@@ -1,41 +1,41 @@
 ---
 id: "04-03"
 module: "04-containers-and-nginx"
-moduleTitle: "Containers & Reverse Proxy"
+moduleTitle: "Docker Containers และ Nginx"
 order: 14
-title: "6-Service Docker Compose & Local Production Parity"
-subtitle: "Orchestrate nginx, frontend, backend, postgres, redis, and minio with health checks"
+title: "รันครบ 6 คอนเทนเนอร์ด้วย Docker Compose (Local Parity)"
+subtitle: "ผสาน nginx, frontend, backend, postgres, redis และ minio พร้อม Healthcheck และ Volumes"
 estimatedMinutes: 35
 difficulty: "intermediate"
 tools: ["Docker Compose", "Docker Networking", "Named Volumes", "MinIO", "Healthcheck"]
 diagram: "compose-network"
 checklist:
-  - "Write apps/task-tracker/docker-compose.yml with all 6 services plus minio-init bucket bootstrap"
-  - "Use depends_on with condition: service_healthy so backend waits for postgres and redis"
-  - "Boot the entire stack via docker compose up --build and test http://localhost end-to-end"
-  - "Practice debugging with docker compose ps, logs, exec, and clean teardown (down vs down -v)"
+  - "เขียน apps/task-tracker/docker-compose.yml ครบ 6 เซอร์วิส + minio-init สร้าง bucket อัตโนมัติ"
+  - "ใช้ depends_on คู่กับ condition: service_healthy ให้ backend รอ postgres และ redis พร้อมจริงก่อน"
+  - "สตาร์ตทั้งระบบด้วย docker compose up --build และทดสอบใช้งานครบวงจรที่ http://localhost"
+  - "ฝึกใช้คำสั่งดีบัก docker compose ps, logs, exec และเข้าใจความต่างระหว่าง down กับ down -v"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-Starting Postgres, Redis, MinIO, Express, Vite, and Nginx manually in six terminals is fragile and impossible to hand to a teammate. With a single `docker compose up --build`, Docker creates a private bridge network where containers discover each other by **service name DNS** (`postgres`, `redis`, `minio`, `backend`, `frontend`), persists database and bucket data in **named volumes**, and starts services in exact dependency order using **`HEALTHCHECK`**.
+การมานั่งเปิด Postgres, Redis, MinIO, Express, Vite และ Nginx แยกทีละ 6 Terminal ทั้งช้าและส่งต่อให้ทีมรันไม่ได้ แต่ด้วยคำสั่งเดียว `docker compose up --build` ตัว Docker จะสร้าง Bridge Network ส่วนตัวที่ทุกคอนเทนเนอร์เรียกหากันผ่าน **ชื่อเซอร์วิส (Internal DNS)**, เก็บข้อมูลถาวรไว้ใน **Named Volumes** และรอเปิดตามลำดับอย่างถูกต้องด้วย **`HEALTHCHECK`**
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
-- **Container DNS (Bridge Network):** Inside Docker Compose, `localhost` inside the `backend` container means *the backend container itself*, NOT your laptop and NOT Postgres! Containers talk to each other using service names: `postgresql://...@postgres:5432/task_tracker`, `redis://redis:6379`, `http://minio:9000`.
-- **Named Volumes (`pg_data`, `minio_data`):** Persist database tables and uploaded files across `docker compose down` and container rebuilds. Only `docker compose down -v` wipes volumes.
-- **`depends_on` + `condition: service_healthy`:** Without `service_healthy`, `depends_on` only waits for container start—causing Express/Prisma to crash while PostgreSQL is still initializing!
-- **One-Shot Init Container (`minio-init`):** Uses `minio/mc` to automatically create the `task-attachments` bucket and configure CORS on `http://localhost` so the whole stack works zero-touch on first boot!
+- **Container DNS (Bridge Network):** ภายในคอนเทนเนอร์ `backend` คำว่า `localhost` หมายถึง *ตัวคอนเทนเนอร์ backend เอง* ไม่ใช่เครื่อง Mac และไม่ใช่ Postgres! ต้องเรียกหากันด้วยชื่อเซอร์วิส: `postgres:5432`, `redis:6379`, `minio:9000`
+- **Named Volumes (`pg_data`, `minio_data`):** เก็บข้อมูลฐานข้อมูลและไฟล์แนบให้รอดแม้สั่ง `docker compose down` หรือ rebuild คอนเทนเนอร์ จะถูกล้างเฉพาะเมื่อสั่ง `docker compose down -v`
+- **`depends_on` + `condition: service_healthy`:** ถ้าใช้ `depends_on` เฉย ๆ Docker จะรอแค่โปรเซสสตาร์ต ทำให้ Backend ล่มระหว่างที่ Postgres ยังเตรียมตารางไม่เสร็จ การผูก `service_healthy` ทำให้ Backend รอจน `pg_isready` ผ่านจริงก่อน
+- **Init Container (`minio-init`):** ใช้ `minio/mc` สร้าง bucket `task-attachments` ให้อัตโนมัติตอนบูตครั้งแรก ไม่ต้องมานั่งคลิกสร้างเอง
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### 1. Stop Any Standalone Containers From Earlier Modules
+### 1. ลบคอนเทนเนอร์เดี่ยวที่รันไว้จากโมดูลก่อนหน้า
 
 ```bash
 docker rm -f task-tracker-pg task-tracker-redis task-tracker-minio 2>/dev/null || true
 ```
 
-### 2. Write `apps/task-tracker/docker-compose.yml`
+### 2. เขียน `apps/task-tracker/docker-compose.yml`
 
 ```yaml
 services:
@@ -68,8 +68,8 @@ services:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-minioadmin}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-minioadmin123}
     ports:
-      - "9000:9000"   # Required so browser can upload directly via Presigned URLs
-      - "9001:9001"   # MinIO web console
+      - "9000:9000"   # จำเป็นเพื่อให้เบราว์เซอร์อัปโหลดตรงผ่าน Presigned URL ได้
+      - "9001:9001"   # หน้าเว็บ MinIO Console
     volumes:
       - minio_data:/data
     healthcheck:
@@ -144,7 +144,7 @@ volumes:
   minio_data:
 ```
 
-### 3. Boot & Debug the Complete Stack
+### 3. สตาร์ตและฝึกคำสั่งดีบัก
 
 ```bash
 cd apps/task-tracker
@@ -153,31 +153,31 @@ docker compose ps
 docker compose logs -f backend
 ```
 
-Essential container debugging commands you should know by heart:
-- `docker compose ps` — see container states and `(healthy)` badges
-- `docker compose logs --tail=100 -f backend` — inspect live structured JSON logs
-- `docker compose exec backend sh` — open a shell inside the running backend container
-- `docker compose exec postgres psql -U postgres -d task_tracker` — inspect tables directly
-- `docker compose down` — stop containers while **keeping** volumes (`down -v` deletes data!)
+ชุดคำสั่งดีบักคอนเทนเนอร์ที่ควรใช้ให้คล่อง:
+- `docker compose ps` — ดูสถานะและป้าย `(healthy)` ของทุกคอนเทนเนอร์
+- `docker compose logs --tail=100 -f backend` — ดู Pino JSON log แบบเรียลไทม์
+- `docker compose exec backend sh` — เข้าไปเช็กไฟล์/env ในคอนเทนเนอร์ที่กำลังรัน
+- `docker compose exec postgres psql -U postgres -d task_tracker` — query ดูตารางใน DB ตรง ๆ
+- `docker compose down` — ปิดคอนเทนเนอร์โดย **ยังเก็บ** ข้อมูลใน Volume ไว้ (`down -v` คือล้างข้อมูลทิ้งหมด!)
 
-## Verification Checkpoint
+## จุดตรวจสอบก่อนไปต่อ
 
-1. Open `http://localhost` (no port needed — served by Nginx on port 80!).
-2. Register a new account, create a task, attach an image/PDF (uploading directly to `http://localhost:9000`), refresh the page (confirming SPA fallback + `HttpOnly` cookie session), and check `curl http://localhost/api/health` → `{"status":"ok","db":"ok","redis":"ok"}`.
-3. Run `docker compose restart backend` and verify your tasks and uploaded files survive completely intact.
+1. เปิด `http://localhost` (ไม่ต้องใส่เลขพอร์ต เพราะวิ่งผ่าน Nginx พอร์ต 80)
+2. สมัครสมาชิก, สร้าง Task, แนบไฟล์รูป/PDF (อัปโหลดตรงไป `http://localhost:9000`), กด Refresh ยืนยัน SPA + `HttpOnly` Cookie และเช็ก `curl http://localhost/api/health` → `{"status":"ok","db":"ok","redis":"ok"}`
+3. รัน `docker compose restart backend` แล้วยืนยันว่า Task และไฟล์แนบยังอยู่ครบไม่หาย
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **Using `localhost` inside `DATABASE_URL` or `REDIS_URL` in `docker-compose.yml`:** Inside the `backend` container, `localhost:5432` points to `backend` itself (`ECONNREFUSED`). Always use Docker service hostnames (`postgres:5432`, `redis:6379`, `minio:9000`).
+> **ใส่ `localhost` ใน `DATABASE_URL` หรือ `REDIS_URL` ใน `docker-compose.yml`:** ในคอนเทนเนอร์ `backend` คำว่า `localhost:5432` จะชี้เข้าตัวเองแล้วขึ้น `ECONNREFUSED` ต้องใช้ชื่อเซอร์วิส (`postgres:5432`, `redis:6379`, `minio:9000`) เสมอ
 
 > [!WARNING]
-> **Port 80 already in use on macOS/Linux:** If another local server occupies port 80, change `nginx` ports to `"8080:80"` and update `CORS_ORIGIN: http://localhost:8080`—everything inside the Docker network stays unchanged.
+> **พอร์ต 80 ในเครื่องถูกโปรแกรมอื่นใช้งานอยู่:** แค่แก้พอร์ตของ `nginx` เป็น `"8080:80"` และปรับ `CORS_ORIGIN: http://localhost:8080` ส่วนอื่นทั้งหมดภายใน Docker network ไม่ต้องแก้เลย
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: Why does `depends_on` alone not guarantee that your backend won't crash waiting for PostgreSQL?
-"Plain `depends_on` only waits until the Postgres container *process* starts, not until PostgreSQL finishes initializing and accepting TCP connections. Combining `depends_on` with `condition: service_healthy` and a `pg_isready` health check ensures the backend starts only after PostgreSQL is genuinely ready to accept migrations and queries."
+### Q: Why isn't plain `depends_on` enough to stop a backend from crashing on PostgreSQL startup? (ทำไม `depends_on` เฉย ๆ ไม่พอที่จะกัน Backend ล่มตอน DB กำลังบูต)
+"`depends_on` เปล่า ๆ รอแค่ให้คอนเทนเนอร์ Postgres สตาร์ตโปรเซสขึ้นเท่านั้น ไม่ได้รอจน PostgreSQL พร้อมรับการเชื่อมต่อ TCP การใช้ `condition: service_healthy` คู่กับ `pg_isready` healthcheck ทำให้ Backend รอจน DB พร้อมรับ migration และ query จริง ๆ ก่อนค่อยเริ่มทำงาน"
 
-### Q: What is the difference between `docker compose down` and `docker compose down -v`?
-"`docker compose down` stops and removes containers and the default bridge network while preserving named volumes (`pg_data`, `minio_data`) so your database and uploaded files remain intact. Adding `-v` also destroys those named volumes—useful for a clean reset during testing, dangerous if run unintentionally."
+### Q: What is the difference between `docker compose down` and `docker compose down -v`? (`down` ต่างจาก `down -v` ยังไง)
+"`docker compose down` หยุดและลบคอนเทนเนอร์กับเครือข่ายชั่วคราว แต่ **ยังเก็บ Named Volumes (`pg_data`, `minio_data`) ไว้** ข้อมูลจึงไม่หาย ส่วนการเติม `-v` จะลบ Volume ทิ้งทั้งหมดด้วย ใช้เฉพาะตอนอยากล้างฐานข้อมูลทดสอบใหม่ตั้งแต่ศูนย์"

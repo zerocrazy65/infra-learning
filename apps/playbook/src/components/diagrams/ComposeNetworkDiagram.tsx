@@ -63,7 +63,7 @@ export function ComposeNetworkDiagram() {
         </svg>
       </div>
       <figcaption className="border-t border-[var(--color-border)] bg-[var(--color-canvas)] px-4 py-2.5 text-center text-xs leading-relaxed text-slate-600">
-        Six containers communicate by service name DNS inside Docker&apos;s private network; named volumes preserve data across restarts.
+        ทั้ง 6 คอนเทนเนอร์สื่อสารกันผ่านชื่อเซอร์วิส (Internal DNS) ใน Docker Bridge Network และเก็บข้อมูลถาวรไว้ใน Named Volumes
       </figcaption>
     </figure>
   );

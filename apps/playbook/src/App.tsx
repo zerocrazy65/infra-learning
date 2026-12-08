@@ -52,16 +52,16 @@ export function PlaybookRoutes() {
         <Route
           path="*"
           element={
-            <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-8 text-center">
-              <h1 className="text-xl font-bold text-slate-900">Page not found</h1>
+            <div className="mx-auto max-w-xl rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center">
+              <h1 className="text-xl font-bold text-slate-950">ไม่พบหน้าที่ต้องการ</h1>
               <p className="mt-2 text-sm text-slate-600">
-                Return to the roadmap to pick a chapter.
+                กลับไปยังหน้าแผนผังหลักสูตรเพื่อเลือกบทเรียนที่ต้องการ
               </p>
               <Link
                 to="/"
-                className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+                className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
               >
-                Back to Roadmap
+                กลับไปหน้า Roadmap
               </Link>
             </div>
           }

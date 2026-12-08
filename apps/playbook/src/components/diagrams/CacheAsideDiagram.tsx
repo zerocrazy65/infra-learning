@@ -54,7 +54,7 @@ export function CacheAsideDiagram() {
         </svg>
       </div>
       <figcaption className="border-t border-[var(--color-border)] bg-[var(--color-canvas)] px-4 py-2.5 text-center text-xs leading-relaxed text-slate-600">
-        Cache-Aside accelerates repeat task reads with a 60s TTL while degrading safely to PostgreSQL if Redis is offline.
+        รูปแบบ Cache-Aside เร่งความเร็วการอ่านรายการ Task (TTL 60 วิ) และ fallback กลับไปอ่าน PostgreSQL ได้อย่างปลอดภัยเมื่อ Redis ล่ม
       </figcaption>
     </figure>
   );

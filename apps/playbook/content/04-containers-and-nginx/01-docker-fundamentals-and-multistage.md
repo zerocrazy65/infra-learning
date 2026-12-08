@@ -1,38 +1,38 @@
 ---
 id: "04-01"
 module: "04-containers-and-nginx"
-moduleTitle: "Containers & Reverse Proxy"
+moduleTitle: "Docker Containers และ Nginx"
 order: 12
-title: "Docker Fundamentals & Multi-Stage Non-Root Builds"
-subtitle: "Shrink images, leverage layer caching, and harden backend & frontend Dockerfiles"
+title: "พื้นฐาน Docker และ Multi-Stage Non-Root Builds"
+subtitle: "ลดขนาด Image, ใช้ Layer Caching ให้คุ้ม และรันคอนเทนเนอร์อย่างปลอดภัยด้วย Non-Root User"
 estimatedMinutes: 35
 difficulty: "intermediate"
 tools: ["Docker", "Multi-stage Build", "Alpine Linux", "Nginx"]
 diagram: "multi-stage-docker"
 checklist:
-  - "Write .dockerignore files for both backend and frontend"
-  - "Write multi-stage non-root backend/Dockerfile with Prisma client generation and HEALTHCHECK"
-  - "Write multi-stage frontend/Dockerfile compiling Vite into a minimal nginx:alpine runtime"
-  - "Build both images locally and verify non-root UID and slim image size"
+  - "สร้าง .dockerignore ทั้งฝั่ง backend และ frontend"
+  - "เขียน Multi-Stage Non-Root backend/Dockerfile พร้อม prisma generate และ HEALTHCHECK"
+  - "เขียน Multi-Stage frontend/Dockerfile ที่คอมไพล์ Vite ไปวางใน nginx:alpine"
+  - "Build ทั้งสอง Image ในเครื่องแล้วตรวจสอบขนาดและยืนยันว่าเป็น Non-Root UID"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-A naive Dockerfile that copies everything into `node:22` produces an image over **1 GB**, ships TypeScript compilers and `devDependencies` into production, invalidates Docker cache on every single line edit, and runs as **`root`** (UID 0). Writing **multi-stage, layer-cached, non-root Dockerfiles** is the #1 practical Docker skill tested in DevOps and Full-Stack interviews.
+Dockerfile แบบพื้นฐานที่ copy ทุกอย่างลงใน `node:22` จะได้ Image ใหญ่เกิน **1 GB**, พก TypeScript compiler และ `devDependencies` ขึ้น Production, พัง Layer Cache ทุกครั้งที่แก้โค้ด 1 บรรทัด และรันด้วยสิทธิ์ **`root`** (UID 0) การเขียน **Multi-Stage, Layer-Cached, Non-Root Dockerfile** จึงเป็นทักษะ Docker อันดับหนึ่งที่ถูกถามจริงในห้องสัมภาษณ์
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
-- **Layer Caching:** Docker caches each `RUN`/`COPY` instruction top-to-bottom. Copying `package*.json` and running `npm ci` **before** `COPY src/ ./src/` means editing a TypeScript file never re-downloads 300 npm packages!
-- **Multi-Stage Build:** Stage 1 (`builder`) installs `devDependencies`, runs `prisma generate` and `tsc` (or `vite build`). Stage 2 (`runner`) starts fresh from a tiny base image and copies **only** `dist/` + production `node_modules` (or static HTML/JS into `nginx:alpine`).
-- **Non-Root User (`USER node`):** Limits blast radius if an attacker ever achieves remote code execution inside the container.
-- **`.dockerignore`:** Prevents host `node_modules`, `.env`, and `.git` from leaking into the Docker build context.
+- **Layer Caching:** Docker แคชแต่ละบรรทัดจากบนลงล่าง การ `COPY package*.json` แล้วรัน `npm ci` **ก่อน** `COPY src/ ./src/` ทำให้เวลาแก้โค้ด TypeScript ไม่ต้องเสียเวลาโหลด 300 แพ็กเกจใหม่
+- **Multi-Stage Build:** Stage 1 (`builder`) ใช้ลง `devDependencies`, รัน `prisma generate` และ `tsc` (หรือ `vite build`) ส่วน Stage 2 (`runner`) เริ่มจาก Base Image เล็ก ๆ แล้วคัดลอกมา **เฉพาะ** `dist/` และ production `node_modules` (หรือไฟล์ Static เข้า `nginx:alpine`)
+- **Non-Root User (`USER node` / `USER nginx`):** จำกัดความเสียหายหากเกิดช่องโหว่ Remote Code Execution ในคอนเทนเนอร์
+- **`.dockerignore`:** กันไม่ให้ `node_modules` ในเครื่อง, `.env` และ `.git` หลุดเข้าไปใน Docker build context
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### 1. Create `.dockerignore` in Both `backend/` and `frontend/`
+### 1. สร้าง `.dockerignore` ทั้งใน `backend/` และ `frontend/`
 
 ```text
-# apps/task-tracker/backend/.dockerignore (and frontend/.dockerignore)
+# apps/task-tracker/backend/.dockerignore (และ frontend/.dockerignore)
 node_modules
 dist
 .env
@@ -62,7 +62,7 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
-# OpenSSL is required by Prisma query engine on Alpine
+# Prisma query engine บน Alpine จำเป็นต้องใช้ OpenSSL
 RUN apk add --no-cache openssl
 
 COPY package.json package-lock.json ./
@@ -82,7 +82,7 @@ CMD ["sh", "-c", "npx prisma migrate deploy && node dist/server.js"]
 ```
 
 > [!TIP]
-> Running `npx prisma migrate deploy && node dist/server.js` ensures every new container boot on Docker Compose or Render automatically applies pending SQL migrations before accepting traffic.
+> การสั่ง `npx prisma migrate deploy && node dist/server.js` ใน `CMD` ทำให้ทุกครั้งที่ Docker Compose หรือ Render สตาร์ตคอนเทนเนอร์ใหม่ ระบบจะรัน SQL migration ที่ค้างอยู่ให้เรียบร้อยก่อนเปิดรับทราฟฟิก
 
 ### 3. Frontend Multi-Stage Dockerfile (`apps/task-tracker/frontend/Dockerfile`)
 
@@ -104,7 +104,7 @@ RUN npm run build
 FROM nginx:1.27-alpine AS runner
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# SPA fallback so refreshing /login or /tasks returns index.html
+# SPA fallback เพื่อให้การกด Refresh บน /login หรือ /tasks คืน index.html
 RUN printf 'server {\n\
   listen 8080;\n\
   root /usr/share/nginx/html;\n\
@@ -122,11 +122,11 @@ EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]
 ```
 
-Notice we listen on non-privileged port `8080` so Nginx can run safely as non-root `USER nginx`!
+สังเกตว่าเราให้ Nginx ฟังบนพอร์ต `8080` (non-privileged port > 1024) เพื่อให้รันด้วย `USER nginx` แบบ non-root ได้อย่างสมบูรณ์!
 
-## Verification Checkpoint
+## จุดตรวจสอบก่อนไปต่อ
 
-Build both images and inspect their size and runtime user:
+Build ทั้งสอง Image แล้วเช็กขนาดและสิทธิ์ User:
 
 ```bash
 docker build -t task-tracker-backend ./apps/task-tracker/backend
@@ -135,22 +135,22 @@ docker images | grep task-tracker
 docker run --rm --entrypoint id task-tracker-backend
 ```
 
-Expected:
-- Frontend image is ~45–55 MB (just Alpine + Nginx + static bundle — zero Node.js!).
-- Backend `id` prints `uid=1000(node) gid=1000(node)` (non-root verified!).
+ผลลัพธ์ที่คาดหวัง:
+- Frontend Image ขนาดเพียง ~45–55 MB (มีแค่ Alpine + Nginx + ไฟล์ Static ไม่มี Node.js เลย!)
+- Backend `id` แสดง `uid=1000(node) gid=1000(node)` (ยืนยัน Non-Root)
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **Prisma fails on Alpine with `libssl.so` not found:** `node:22-alpine` omits OpenSSL by default. Always include `RUN apk add --no-cache openssl` in the runner stage when using Prisma on Alpine.
+> **Prisma พังบน Alpine ด้วย error หา `libssl.so` ไม่เจอ:** `node:22-alpine` ไม่มี OpenSSL ติดมาให้ ต้องใส่ `RUN apk add --no-cache openssl` ใน runner stage เสมอ
 
 > [!WARNING]
-> **Missing `prisma` CLI in production runner:** Because `prisma` is installed in `devDependencies`, `npm ci --omit=dev` omits the `prisma` CLI! Either move `prisma` into `dependencies` (recommended for Render auto-migration on boot) OR copy `node_modules/prisma` cleanly so `npx prisma migrate deploy` works offline without downloading from npm at container boot.
+> **ไม่พบ `prisma` CLI ตอนรัน `prisma migrate deploy` ใน Production:** ตรวจให้แน่ใจว่าใส่ `"prisma"` ไว้ใน `"dependencies"` ของ `backend/package.json` แล้ว (ไม่ใช่แค่ `devDependencies`) เพื่อให้ `npm ci --omit=dev` ยังเก็บ CLI ไว้ใช้งานได้
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: Why use a multi-stage Dockerfile instead of a single-stage Dockerfile?
-"Multi-stage builds separate build-time dependencies (TypeScript compiler, Vite bundler, testing libs) from the runtime image. For our frontend, the builder uses Node 22 to compile React, and the final stage is pure `nginx:alpine` with zero Node binary—shrinking the image from ~900 MB to ~50 MB, speeding up Render/CI deploys, and dramatically reducing the security attack surface."
+### Q: Why use a multi-stage Dockerfile instead of a single-stage Dockerfile? (ทำไมต้องใช้ Multi-Stage Dockerfile)
+"Multi-stage build แยกเครื่องมือตอน build (TypeScript compiler, Vite, devDependencies) ออกจาก runtime image อย่างเด็ดขาด สำหรับ Frontend เราใช้ Node 22 build ใน Stage 1 แล้วโยนเฉพาะไฟล์ Static ลง `nginx:alpine` ใน Stage 2 ลดขนาดจาก ~900 MB เหลือ ~50 MB ดีพลอยไวขึ้นและลดพื้นผิวการโจมตี (attack surface) ลงมหาศาล"
 
-### Q: Why is the order of `COPY package.json` → `RUN npm ci` → `COPY src/` so important?
-"Docker builds images in immutable cached layers. If you run `COPY . .` before `npm ci`, changing a single character in a React component invalidates the `npm ci` layer and forces a full re-install on every build. Copying lockfiles first lets Docker reuse the cached dependency layer whenever dependencies haven't changed."
+### Q: Why does the order `COPY package.json` → `RUN npm ci` → `COPY src/` matter? (ทำไมลำดับ COPY package.json ก่อน COPY src/ ถึงสำคัญ)
+"Docker สร้าง Image เป็น Layer แบบแคชจากบนลงล่าง ถ้าสั่ง `COPY . .` ก่อน `npm ci` แค่แก้โค้ด 1 ตัวอักษรก็จะทำลายแคชของ `npm ci` จนต้องโหลดแพ็กเกจใหม่ทุกรอบ การแยก lockfile ออกมาก่อนช่วยให้ Docker ใช้ Layer แคชเดิมได้ทันทีตราบใดที่ dependency ไม่เปลี่ยน"

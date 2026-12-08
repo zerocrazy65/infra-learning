@@ -1,33 +1,33 @@
 ---
 id: "03-01"
 module: "03-storage-and-caching"
-moduleTitle: "Object Storage & Caching"
+moduleTitle: "Object Storage และ Redis Cache"
 order: 10
-title: "S3 Presigned URL File Uploads (MinIO & Cloudflare R2)"
-subtitle: "Private buckets, direct-to-storage PUT/GET signing, and MIME/size guardrails"
+title: "อัปโหลดไฟล์ด้วย S3 Presigned URL (MinIO & Cloudflare R2)"
+subtitle: "Private Bucket, การเซ็น PUT/GET URL ตรงจากเบราว์เซอร์ และตัวกรอง MIME/ขนาด 5 MB"
 estimatedMinutes: 40
 difficulty: "intermediate"
 tools: ["@aws-sdk/client-s3", "@aws-sdk/s3-request-presigner", "MinIO", "Cloudflare R2"]
 diagram: "presigned-upload"
 checklist:
-  - "Run local MinIO container and create the private task-attachments bucket"
-  - "Configure S3 client in src/config/s3.ts supporting both internal and public endpoints"
-  - "Implement POST /api/uploads/presign, POST /api/tasks/:id/attachments, GET /api/attachments/:id/download, and DELETE /api/attachments/:id"
-  - "Verify end-to-end file upload, private presigned download, and deletion clean up both DB and MinIO"
+  - "รันคอนเทนเนอร์ MinIO ในเครื่องและสร้าง Private Bucket ชื่อ task-attachments"
+  - "ตั้งค่า S3 Client สองตัวใน src/config/s3.ts (s3Internal และ s3Signer)"
+  - "สร้างครบ 4 เส้นทาง: presign PUT, บันทึก attachment, presign GET download และลบ attachment"
+  - "ทดสอบอัปโหลด ดาวน์โหลดแบบ Private และลบไฟล์ให้หายทั้งจาก PostgreSQL และ MinIO"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-Never store uploaded user files inside a Docker container's local disk (`/uploads`)—containers are **ephemeral**, so the next Render deployment wipes every file! And never proxy large file uploads through Express (`multer` in memory) on a 512 MB free-tier container—ten concurrent 5 MB uploads can OOM-crash the server.
+ห้ามเก็บไฟล์อัปโหลดของผู้ใช้ไว้ในดิสก์ของ Docker Container (`/uploads`) เด็ดขาด เพราะ Container เป็นแบบ **Ephemeral** — ดีพลอยบน Render รอบหน้าไฟล์หายเกลี้ยง! และไม่ควรรับไฟล์ผ่าน Express (`multer` ใน RAM) บน Render Free Tier ที่มี RAM แค่ 512 MB เพราะอัปโหลดพร้อมกันไม่กี่ไฟล์ก็อาจทำเซิร์ฟเวอร์ OOM ล่มได้
 
-Instead, production systems use **S3-compatible Object Storage** with **Presigned URLs**: Express verifies auth and constraints, cryptographically signs a short-lived upload URL (valid for 5 minutes), and lets the browser stream bytes **directly** to MinIO (locally) or Cloudflare R2 (in production).
+ทางออกแบบ Production จึงใช้ **S3-Compatible Object Storage** คู่กับ **Presigned URLs**: ให้ Express ตรวจสิทธิ์และเซ็น URL ชั่วคราว (อายุ 5 นาที) แล้วให้เบราว์เซอร์ส่งไฟล์ **ตรง** เข้า MinIO (ในเครื่อง) หรือ Cloudflare R2 (บนคลาวด์)
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
-- **S3-Compatible Protocol:** One SDK (`@aws-sdk/client-s3`) works identically with AWS S3, **MinIO** (local Docker), **Cloudflare R2** (production), and **Supabase Storage** (no-card fallback).
-- **Presigned PUT URL:** Grants one browser temporary permission to `PUT` one exact `objectKey` with one exact `Content-Type` without ever exposing your `S3_SECRET_ACCESS_KEY`.
-- **Presigned GET URL:** Keeps the bucket **100% private**. When a user clicks "Download", Express verifies task ownership and returns a temporary 60-second signed download link.
-- **`S3_ENDPOINT` vs `S3_PUBLIC_ENDPOINT`:** Internal backend-to-MinIO deletes use `S3_ENDPOINT` (`http://minio:9000` inside Docker), while signing URLs for the browser uses `S3_PUBLIC_ENDPOINT` (`http://localhost:9000`) because the host signature includes the hostname!
+- **S3-Compatible Protocol:** ใช้ SDK ชุดเดียว (`@aws-sdk/client-s3`) คุยได้ทั้ง AWS S3, **MinIO** (Docker ในเครื่อง), **Cloudflare R2** (Production) และ **Supabase Storage** (ทางเลือกไม่ผูกบัตร)
+- **Presigned PUT URL:** มอบสิทธิ์ชั่วคราวให้เบราว์เซอร์อัปโหลดได้เฉพาะ 1 `objectKey` และ 1 `Content-Type` โดยไม่ต้องเปิดเผย `S3_SECRET_ACCESS_KEY`
+- **Presigned GET URL:** เก็บ Bucket เป็น **Private 100%** เมื่อผู้ใช้กดดาวน์โหลด Express จะตรวจสิทธิ์เจ้าของงานก่อนแล้วออกลิงก์ดาวน์โหลดชั่วคราวอายุ 60 วินาที
+- **`S3_ENDPOINT` กับ `S3_PUBLIC_ENDPOINT`:** คำสั่งภายในระหว่าง Backend → MinIO (เช่น `DeleteObject`) ใช้ `http://minio:9000` แต่การเซ็น URL ให้เบราว์เซอร์ต้องใช้ `http://localhost:9000` เพราะลายเซ็น AWS SigV4 คำนวณรวมชื่อ `Host` ด้วย!
 
 ```mermaid
 sequenceDiagram
@@ -46,9 +46,9 @@ sequenceDiagram
   API-->>Browser: 7. 201 Created
 ```
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### 1. Run Local MinIO Container (for Module 03 Dev)
+### 1. รันคอนเทนเนอร์ MinIO ในเครื่อง
 
 ```bash
 docker run -d \
@@ -59,9 +59,9 @@ docker run -d \
   minio/minio server /data --console-address ":9001"
 ```
 
-Open `http://localhost:9001` (`minioadmin` / `minioadmin123`) and create a **private** bucket named `task-attachments`.
+เปิด `http://localhost:9001` (`minioadmin` / `minioadmin123`) แล้วสร้าง **Private Bucket** ชื่อ `task-attachments`
 
-### 2. Configure Dual S3 Clients (`src/config/s3.ts`)
+### 2. ตั้งค่า Dual S3 Clients (`src/config/s3.ts`)
 
 ```ts
 import { S3Client } from '@aws-sdk/client-s3';
@@ -76,20 +76,20 @@ const sharedConfig = {
   },
 };
 
-// Used by backend for server-to-storage operations (e.g., DeleteObject)
+// ใช้สำหรับคำสั่ง Server-to-Storage (เช่น DeleteObject)
 export const s3Internal = new S3Client({
   ...sharedConfig,
   endpoint: env.S3_ENDPOINT,
 });
 
-// Used solely to sign URLs that the browser will directly request
+// ใช้สำหรับเซ็น Presigned URL ที่เบราว์เซอร์จะยิงตรงไป
 export const s3Signer = new S3Client({
   ...sharedConfig,
   endpoint: env.S3_PUBLIC_ENDPOINT ?? env.S3_ENDPOINT,
 });
 ```
 
-### 3. Implement Storage Service (`src/services/storage.service.ts`)
+### 3. สร้าง Storage Service (`src/services/storage.service.ts`)
 
 ```ts
 import crypto from 'node:crypto';
@@ -159,35 +159,35 @@ export async function deleteStoredObject(objectKey: string) {
 }
 ```
 
-### 4. Wire Upload & Attachment Endpoints (`src/routes/upload.routes.ts` & `src/controllers/upload.controller.ts`)
+### 4. เชื่อม 4 เส้นทาง Upload & Attachment (`src/routes/upload.routes.ts` & `src/controllers/upload.controller.ts`)
 
-Expose four owner-checked routes behind `requireAuth`:
-- `POST /api/uploads/presign` — verifies the task belongs to `req.user.id`, calls `createPresignedUpload()`, returns `{ uploadUrl, objectKey }`.
-- `POST /api/tasks/:id/attachments` — verifies task ownership and that `objectKey.startsWith(\`users/\${req.user.id}/tasks/\${taskId}/\`)`, then inserts the `Attachment` row in Prisma.
-- `GET /api/attachments/:id/download` — verifies `attachment.task.userId === req.user.id`, returns `{ downloadUrl }` (60s Presigned GET).
-- `DELETE /api/attachments/:id` — verifies ownership, deletes the object from S3 (`deleteStoredObject`), and deletes the `Attachment` row from Prisma.
+สร้าง 4 เส้นทางที่ตรวจสิทธิ์เจ้าของงานทุกเส้นหลัง `requireAuth`:
+- `POST /api/uploads/presign` — ตรวจว่า Task เป็นของ `req.user.id` แล้วเรียก `createPresignedUpload()` ส่งกลับ `{ uploadUrl, objectKey }`
+- `POST /api/tasks/:id/attachments` — ตรวจว่า `objectKey` ขึ้นต้นด้วย `users/${req.user.id}/tasks/${taskId}/` แล้วบันทึกแถว `Attachment` ลง Prisma
+- `GET /api/attachments/:id/download` — ตรวจ `attachment.task.userId === req.user.id` แล้วส่ง `{ downloadUrl }` (Presigned GET อายุ 60 วิ)
+- `DELETE /api/attachments/:id` — ตรวจสิทธิ์ ลบไฟล์ออกจาก S3 (`deleteStoredObject`) และลบแถวใน Prisma
 
-Also update `deleteTask()` in `src/services/task.service.ts` to call `Promise.allSettled(existing.attachments.map((a) => deleteStoredObject(a.objectKey)))` before deleting the task!
+และอย่าลืมอัปเดต `deleteTask()` ใน `src/services/task.service.ts` ให้เรียก `Promise.allSettled(existing.attachments.map((a) => deleteStoredObject(a.objectKey)))` ก่อนลบ Task ด้วย!
 
-## Verification Checkpoint
+## จุดตรวจสอบก่อนไปต่อ
 
-1. Upload a PNG/PDF from the Task Dashboard UI.
-2. Verify the object appears inside MinIO Console (`http://localhost:9001`) under `task-attachments/users/...`.
-3. Click download to verify the Presigned GET URL opens the file.
-4. Delete the attachment and confirm it disappears from both PostgreSQL and MinIO.
+1. อัปโหลดไฟล์ PNG/PDF จากหน้า Task Dashboard
+2. เปิด MinIO Console (`http://localhost:9001`) ยืนยันว่าไฟล์โผล่ใต้ `task-attachments/users/...`
+3. กดดาวน์โหลดเพื่อยืนยันว่า Presigned GET URL เปิดดูไฟล์ได้
+4. กดลบไฟล์แนบ แล้วยืนยันว่าหายทั้งใน PostgreSQL และ MinIO
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **Signing with `http://minio:9000` and replacing the hostname string to `localhost:9000`:** That ALWAYS fails with `403 SignatureDoesNotMatch` because AWS Signature V4 hashes the `Host` header! Always initialize a dedicated `s3Signer` client with `S3_PUBLIC_ENDPOINT`.
+> **เซ็นด้วย `http://minio:9000` แล้วเอาข้อความไป replace เป็น `localhost:9000`:** จะพังด้วย `403 SignatureDoesNotMatch` เสมอเพราะ AWS Signature V4 นำ `Host` header ไปคำนวณแฮชด้วย ต้องใช้ `s3Signer` ที่ตั้ง `S3_PUBLIC_ENDPOINT` แยกต่างหากเสมอ
 
 > [!WARNING]
-> **Missing `S3_FORCE_PATH_STYLE=true` for MinIO:** Without path-style URLs (`http://localhost:9000/task-attachments/...`), the AWS SDK tries virtual-host style (`http://task-attachments.localhost:9000/...`), which fails DNS resolution on many setups.
+> **ลืมตั้ง `S3_FORCE_PATH_STYLE=true` กับ MinIO:** หากไม่เปิด Path-Style URL ตัว AWS SDK จะยิงไปที่ `http://task-attachments.localhost:9000/...` ซึ่งมัก resolve DNS ไม่เจอในเครื่อง
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: Why use S3 Presigned URLs instead of uploading files through your Express backend?
-"Proxying file uploads through Express consumes server RAM, network bandwidth, and event-loop capacity—especially risky on a 512 MB Render container. With Presigned PUT URLs, Express only performs lightweight auth and validation (a few kilobytes of JSON) and delegates the heavy binary transfer directly between the user's browser and S3/R2 edge storage."
+### Q: Why use S3 Presigned URLs instead of uploading files through Express? (ทำไมใช้ Presigned URL แทนการอัปโหลดผ่าน Express)
+"การส่งไฟล์ผ่าน Express จะกินทั้ง RAM, Bandwidth และ Event Loop ของเซิร์ฟเวอร์ ซึ่งเสี่ยงทำให้ Render Free Tier (512 MB RAM) ล่มง่าย เมื่อใช้ Presigned PUT URL ตัว Express จะรับผิดชอบแค่ตรวจสิทธิ์และเซ็น URL (JSON ไม่กี่ KB) แล้วปล่อยให้เบราว์เซอร์ส่งไฟล์ขนาดใหญ่ตรงเข้า S3/R2 Edge โดยตรง"
 
-### Q: Why keep the bucket private and issue Presigned GET URLs instead of making the bucket public?
-"Tasks and attachments are private per-user documents (such as receipts or PDFs). A public bucket exposes any guessable or leaked URL permanently. With a private bucket and 60-second Presigned GET URLs, every download enforces backend authorization first and links expire automatically."
+### Q: Why keep the bucket private and issue Presigned GET URLs instead of public URLs? (ทำไมต้องตั้ง Bucket เป็น Private แล้วใช้ Presigned GET แทนลิงก์ Public)
+"ไฟล์แนบใน Task อาจเป็นเอกสารส่วนตัวหรือใบเสร็จ หากเปิด Public ใครที่ได้ลิงก์ไปจะเปิดดูได้ตลอดกาล แต่การใช้ Private Bucket คู่กับ Presigned GET อายุ 60 วินาทีทำให้ทุกการเข้าถึงต้องผ่านการตรวจสิทธิ์ที่ Backend ก่อนและลิงก์จะหมดอายุเองอัตโนมัติ"

@@ -27,7 +27,7 @@ export function SidebarNav({ progress, onNavigate }: SidebarNavProps) {
           }`}
         >
           <Home className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <span>Roadmap Home</span>
+          <span>หน้าแรก Roadmap</span>
         </Link>
         <Link
           to="/glossary"
@@ -40,7 +40,7 @@ export function SidebarNav({ progress, onNavigate }: SidebarNavProps) {
           }`}
         >
           <BookMarked className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <span>Glossary &amp; Cheat Sheet</span>
+          <span>คำศัพท์ พอร์ต &amp; คำสั่ง</span>
         </Link>
       </div>
 

@@ -98,7 +98,7 @@ export function SystemTopologyDiagram() {
         </svg>
       </div>
       <figcaption className="border-t border-[var(--color-border)] bg-[var(--color-canvas)] px-4 py-2.5 text-center text-xs leading-relaxed text-slate-600">
-        Same application code runs in both Local Docker Compose Parity and Production Free-Tier Cloud — switched strictly via environment variables.
+        โค้ดแอปชุดเดียวกันรันได้ทั้งใน Local Docker Compose (Parity) และ Production Free-Tier Cloud (*.katapat.dev) โดยสลับผ่านตัวแปร .env เท่านั้น
       </figcaption>
     </figure>
   );

@@ -9,15 +9,17 @@ import {
 } from '../content';
 
 const REQUIRED_SECTIONS = [
-  '## Why This Matters',
-  '## Tools & Core Concepts',
-  '## Step-by-Step Build Guide',
-  '## Verification Checkpoint',
-  '## Common Pitfalls & Troubleshooting',
-  '## Interview Deep-Dive',
+  '## ทำไมเรื่องนี้ถึงสำคัญ',
+  '## เครื่องมือและแนวคิดหลัก',
+  '## ขั้นตอนการลงมือสร้าง',
+  '## จุดตรวจสอบก่อนไปต่อ',
+  '## ปัญหาที่พบบ่อยและวิธีแก้',
+  '## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)',
 ];
 
-describe('playbook content integrity', () => {
+const THAI_REGEX = /[\u0E00-\u0E7F]/;
+
+describe('playbook content integrity (Thai localized)', () => {
   it('loads all 20 chapters across 7 ordered modules with unique IDs and sequential orders', () => {
     const chapters = getAllChapters();
     const modules = getModules();
@@ -32,17 +34,23 @@ describe('playbook content integrity', () => {
     );
   });
 
-  it('enforces metadata completeness and the 6-section contract on every chapter', () => {
+  it('enforces metadata completeness, Thai prose, and the 6-section contract on every chapter', () => {
     const chapters = getAllChapters();
     for (const chapter of chapters) {
       expect(chapter.title.length, `${chapter.id} title`).toBeGreaterThan(3);
-      expect(chapter.subtitle.length, `${chapter.id} subtitle`).toBeGreaterThan(5);
+      expect(THAI_REGEX.test(chapter.title), `${chapter.id} title Thai`).toBe(true);
+      expect(THAI_REGEX.test(chapter.subtitle), `${chapter.id} subtitle Thai`).toBe(true);
+      expect(THAI_REGEX.test(chapter.body), `${chapter.id} body Thai`).toBe(true);
       expect(chapter.estimatedMinutes, `${chapter.id} minutes`).toBeGreaterThan(0);
       expect(chapter.tools.length, `${chapter.id} tools`).toBeGreaterThanOrEqual(1);
       expect(
         chapter.checklist.length,
         `${chapter.id} checklist`
       ).toBeGreaterThanOrEqual(3);
+      expect(
+        chapter.checklist.every((item) => THAI_REGEX.test(item)),
+        `${chapter.id} checklist Thai`
+      ).toBe(true);
 
       for (const section of REQUIRED_SECTIONS) {
         expect(
@@ -64,7 +72,7 @@ describe('playbook content integrity', () => {
     }
   });
 
-  it('supports route lookup, adjacent navigation, and keyword search', () => {
+  it('supports route lookup, adjacent navigation, and bilingual EN/TH keyword search', () => {
     const authChapter = getChapterByRoute(
       '01-local-backend',
       '03-jwt-authentication'
@@ -75,11 +83,9 @@ describe('playbook content integrity', () => {
     expect(prev?.id).toBe('01-02');
     expect(next?.id).toBe('01-04');
 
-    expect(
-      searchChapters('presigned').some((c) => c.id === '03-01')
-    ).toBe(true);
-    expect(
-      searchChapters('HttpOnly').some((c) => c.id === '01-03')
-    ).toBe(true);
+    expect(searchChapters('presigned').some((c) => c.id === '03-01')).toBe(true);
+    expect(searchChapters('HttpOnly').some((c) => c.id === '01-03')).toBe(true);
+    expect(searchChapters('สถาปัตยกรรม').some((c) => c.id === '00-01')).toBe(true);
+    expect(searchChapters('คุกกี้').some((c) => c.id === '01-03')).toBe(true);
   });
 });

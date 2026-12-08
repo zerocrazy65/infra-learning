@@ -23,8 +23,8 @@ This repository houses two web applications designed for mastering **Infrastruct
 | **Phase 3.1** | Build `apps/playbook` core app + author all 20 English Markdown chapters + tests + CI | Completed |
 | **Phase 3.2** | Install `ui-ux-pro-max` in `.agents/skills/`, redesign mobile-first UI + Thai-ready typography + SVG illustrations | Completed |
 | **Phase 3.3** | Remove `ui-ux-pro-max` completely, install `impeccable` in `.agents/skills/`, audit & polish | Completed |
-| **Phase 3.4** | Translate Playbook prose & UI in-place to natural Thai + comprehensive final QA | Next |
-| **Phase 4** | User builds `apps/task-tracker` step-by-step using `apps/playbook` | Pending (User-led) |
+| **Phase 3.4** | Translate Playbook prose & UI in-place to natural Thai + comprehensive final QA | Completed |
+| **Phase 4** | User builds `apps/task-tracker` step-by-step using `apps/playbook` | Next (User-led) |
 
 ---
 

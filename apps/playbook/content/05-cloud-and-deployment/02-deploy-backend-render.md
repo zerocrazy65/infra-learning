@@ -1,56 +1,56 @@
 ---
 id: "05-02"
 module: "05-cloud-and-deployment"
-moduleTitle: "Cloud & Deployment"
+moduleTitle: "เชื่อมต่อ Cloud และ Deploy Production"
 order: 16
-title: "Deploying the Backend Docker Container to Render"
-subtitle: "Configure Render Docker Web Service, prisma migrate deploy, api.tasks.katapat.dev, and health checks"
+title: "ดีพลอย Backend Docker Container ขึ้น Render"
+subtitle: "ตั้งค่า Render Web Service (Docker), prisma migrate deploy, api.tasks.katapat.dev และ Health Check"
 estimatedMinutes: 30
 difficulty: "intermediate"
 tools: ["Render", "Docker", "DNS CNAME", "Prisma Migrate", "HTTPS"]
 checklist:
-  - "Create a Render Web Service (Docker) pointing to Root Directory apps/task-tracker/backend"
-  - "Configure all production environment variables including COOKIE_DOMAIN=.katapat.dev and CORS_ORIGIN=https://tasks.katapat.dev"
-  - "Set Render Health Check Path to /api/health and verify automatic prisma migrate deploy on boot"
-  - "Attach custom domain api.tasks.katapat.dev via DNS CNAME and verify HTTPS certificate"
+  - "สร้าง Render Web Service (Docker) ชี้ Root Directory ไปที่ apps/task-tracker/backend"
+  - "ตั้งค่า Production Environment Variables ครบทุกตัวรวมถึง COOKIE_DOMAIN=.katapat.dev และ CORS_ORIGIN=https://tasks.katapat.dev"
+  - "ตั้ง Health Check Path เป็น /api/health และยืนยันว่า prisma migrate deploy รันอัตโนมัติตอนบูต"
+  - "ผูก Custom Domain api.tasks.katapat.dev ผ่าน DNS CNAME และตรวจสอบใบรับรอง HTTPS"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-Deploying a real Docker container to Render connects everything you built in Modules 01–04: Render pulls your GitHub repo, builds your exact multi-stage `Dockerfile`, injects your production secrets, runs `prisma migrate deploy` before serving traffic, polls `/api/health` for zero-downtime swap, and provisions an automatic TLS certificate for `api.tasks.katapat.dev`.
+การดีพลอย Docker Container จริงขึ้น Render คือจุดเชื่อมทุกชิ้นส่วนจากโมดูล 01–04 เข้าด้วยกัน: Render จะดึงโค้ดจาก GitHub, สั่ง build Multi-stage `Dockerfile` ของคุณ, ฉีด Production Secrets, รัน `prisma migrate deploy` ก่อนเปิดรับทราฟฟิก, ตรวจ `/api/health` เพื่อสลับทราฟฟิกแบบ Zero-Downtime และออกใบรับรอง HTTPS ให้ `api.tasks.katapat.dev` โดยอัตโนมัติ
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
-- **Monorepo Root Directory (`apps/task-tracker/backend`):** Tells Render to scope Docker builds cleanly to the backend subfolder without rebuilding when you edit `apps/playbook`.
-- **Render Health Check Path (`/api/health`):** Render waits until `/api/health` returns HTTP `200` before routing live traffic to the new container—preventing broken deployments from taking down production.
-- **Custom Subdomain (`api.tasks.katapat.dev`):** Sharing the parent root domain `katapat.dev` with Vercel (`tasks.katapat.dev`) enables `COOKIE_DOMAIN=.katapat.dev` with `SameSite=Lax; Secure; HttpOnly` across every browser.
-- **Free-Tier Constraints:** 512 MB RAM, 0.1 CPU, spins down after 15 minutes idle (30–50s cold start).
+- **Monorepo Root Directory (`apps/task-tracker/backend`):** บอก Render ให้จำกัดขอบเขตการ build Docker เฉพาะโฟลเดอร์ Backend ไม่ต้องเสียเวลา build ใหม่ตอนคุณแก้ `apps/playbook`
+- **Render Health Check Path (`/api/health`):** Render จะรอจน `/api/health` ตอบ HTTP `200` ก่อนค่อยสลับทราฟฟิกจริงมาหาคอนเทนเนอร์ใหม่ ช่วยกันไม่ให้โค้ดที่พังทำ Production ล่ม
+- **Custom Subdomain (`api.tasks.katapat.dev`):** อยู่ใต้ Root Domain `katapat.dev` เดียวกับ Vercel (`tasks.katapat.dev`) ทำให้ `COOKIE_DOMAIN=.katapat.dev; SameSite=Lax; Secure; HttpOnly` ใช้งานได้สมบูรณ์ทุกเบราว์เซอร์
+- **ข้อจำกัด Free Tier:** RAM 512 MB, 0.1 CPU และหลับหลังไม่มี Traffic 15 นาที (Cold Start ~30–50 วินาที)
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### 1. Create the Render Web Service
+### 1. สร้าง Render Web Service
 
-1. Open [Render Dashboard](https://dashboard.render.com) → **New + → Web Service**.
-2. Connect your GitHub repo (`infra-learning`).
-3. Configure service settings:
+1. เข้า [Render Dashboard](https://dashboard.render.com) → **New + → Web Service**
+2. เชื่อมต่อ GitHub Repo (`infra-learning`)
+3. ตั้งค่าบริการดังนี้:
    - **Name:** `task-tracker-api`
-   - **Region:** Singapore *(matching Neon & Upstash)*
+   - **Region:** Singapore *(ให้ตรงกับ Neon & Upstash)*
    - **Branch:** `main`
    - **Root Directory:** `apps/task-tracker/backend`
    - **Runtime:** `Docker`
    - **Instance Type:** `Free`
    - **Health Check Path:** `/api/health`
 
-### 2. Configure Production Environment Variables
+### 2. ตั้งค่า Production Environment Variables
 
-Add these variables under Render → **Environment**:
+เพิ่มตัวแปรชุดนี้ในหน้า Render → **Environment**:
 
 ```bash
 NODE_ENV=production
 PORT=4000
 DATABASE_URL=postgresql://...pooler.neon.tech/neondb?sslmode=require
 DIRECT_URL=postgresql://...neon.tech/neondb?sslmode=require
-JWT_SECRET=<output of openssl rand -hex 32>
+JWT_SECRET=<ค่าที่ได้จาก openssl rand -hex 32>
 JWT_EXPIRES_IN=7d
 COOKIE_NAME=task_tracker_token
 COOKIE_DOMAIN=.katapat.dev
@@ -65,39 +65,39 @@ S3_SECRET_ACCESS_KEY=<r2-secret-key>
 S3_FORCE_PATH_STYLE=false
 ```
 
-### 3. Attach Custom Domain (`api.tasks.katapat.dev`)
+### 3. ผูก Custom Domain (`api.tasks.katapat.dev`)
 
-1. In Render → **Settings → Custom Domains** → click **Add Custom Domain** → enter `api.tasks.katapat.dev`.
-2. Render displays a target hostname (e.g., `task-tracker-api.onrender.com`).
-3. Open your DNS manager for `katapat.dev` (e.g., Cloudflare DNS) and add a **CNAME** record:
+1. ไปที่ Render → **Settings → Custom Domains** → กด **Add Custom Domain** → พิมพ์ `api.tasks.katapat.dev`
+2. Render จะให้ชื่อปลายทางมา (เช่น `task-tracker-api.onrender.com`)
+3. เปิด DNS Manager ของ `katapat.dev` (เช่น Cloudflare DNS) แล้วเพิ่มเรคอร์ด **CNAME**:
    - **Type:** `CNAME`
    - **Name:** `api.tasks`
    - **Target:** `<your-service>.onrender.com`
-   - **Proxy status (if Cloudflare DNS):** Set to **DNS only (gray cloud)** first while Render issues the Let's Encrypt TLS certificate!
-4. Click **Verify** in Render and wait 1–3 minutes for TLS issuance.
+   - **Proxy status (ถ้าใช้ Cloudflare DNS):** ตั้งเป็น **DNS only (เมฆสีเทา)** ก่อนเพื่อให้ Render ออกใบรับรอง Let's Encrypt TLS ได้สำเร็จ
+4. กด **Verify** ใน Render แล้วรอ 1–3 นาทีจนสถานะ TLS เป็น Verified
 
-## Verification Checkpoint
+## จุดตรวจสอบก่อนไปต่อ
 
-Test the live HTTPS endpoint directly from your terminal:
+ทดสอบยิง HTTPS ตรงจาก Terminal:
 
 ```bash
 curl -i https://api.tasks.katapat.dev/api/health
 ```
 
-Expected: `HTTP/2 200`, valid TLS certificate, and JSON `{"status":"ok","db":"ok","redis":"ok",...}`.
+ผลลัพธ์ที่คาดหวัง: `HTTP/2 200`, TLS ถูกต้อง และ JSON `{"status":"ok","db":"ok","redis":"ok",...}`
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **`prisma` CLI not found on Render boot:** Double-check `backend/package.json` includes `prisma` under `"dependencies"` (not only `devDependencies`) so `npm ci --omit=dev` retains the CLI needed for `npx prisma migrate deploy` inside `CMD`.
+> **`prisma` CLI หาไม่เจอตอน Render สตาร์ต:** ตรวจใน `backend/package.json` ว่ามี `"prisma"` อยู่ใน `"dependencies"` (ไม่ใช่แค่ `devDependencies`) เพื่อให้ `npm ci --omit=dev` ยังคงคำสั่ง `prisma migrate deploy` ไว้ใช้งาน
 
 > [!WARNING]
-> **Render binds `$PORT` dynamically if set:** Render defaults to `10000` unless you explicitly set `PORT=4000` in Environment Variables (which matches `EXPOSE 4000` and `HEALTHCHECK` in our Dockerfile).
+> **Render ตั้งค่าพอร์ตเริ่มต้นเป็น `10000`:** หากไม่ได้กำหนด `PORT=4000` ใน Environment Variables ของ Render แอปจะฟังคนละพอร์ตกับ `EXPOSE 4000` และ `HEALTHCHECK` ใน Dockerfile ควรกำหนด `PORT=4000` ให้ชัดเจนเสมอ
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: How does Render perform zero-downtime deployments using `/api/health`?
-"When a new commit triggers a Docker build, Render keeps the old container serving live traffic while starting the new container, running `prisma migrate deploy`, and polling `GET /api/health`. Only after `/api/health` returns `200 OK` (confirming Express and PostgreSQL connectivity) does Render atomically switch its load balancer to the new container and send `SIGTERM` to drain the old one."
+### Q: How does Render perform zero-downtime deployments using `/api/health`? (Render ทำ Zero-Downtime Deploy ด้วย `/api/health` ยังไง)
+"เมื่อมี commit ใหม่ Render จะคงคอนเทนเนอร์เก่ารับทราฟฟิกไว้ก่อน ระหว่างที่ build image ใหม่ สตาร์ตคอนเทนเนอร์ใหม่ รัน `prisma migrate deploy` และยิงเช็ก `GET /api/health` จนกว่าจะได้ `200 OK` (ยืนยันว่า Express และ PostgreSQL พร้อมจริง) แล้วค่อยสลับ Load Balancer มาหาตัวใหม่ทันที พร้อมส่ง `SIGTERM` ให้ตัวเก่าเคลียร์งานค้างแล้วปิดตัว"
 
-### Q: Why keep migrations backward-compatible during zero-downtime deployments?
-"During the brief overlap when the new container runs `prisma migrate deploy` while the old container is still serving live traffic, dropping or renaming a column immediately would break the old container. Safe migrations follow an expand-and-contract pattern (add nullable column → deploy code → backfill → remove old column later)."
+### Q: Why should database migrations be backward-compatible during zero-downtime deployments? (ทำไม Migration ควรรองรับโค้ดเวอร์ชันเก่าด้วยระหว่าง Zero-Downtime Deploy)
+"ในช่วงรอยต่อสั้น ๆ ที่คอนเทนเนอร์ใหม่รัน `prisma migrate deploy` ขณะที่คอนเทนเนอร์เก่ายังรับทราฟฟิกอยู่ ถ้าลบหรือเปลี่ยนชื่อคอลัมน์ทันทีจะทำให้คอนเทนเนอร์เก่าพัง วิธีที่ปลอดภัยคือรูปแบบ Expand-and-Contract (เพิ่มคอลัมน์แบบ nullable ก่อน → ดีพลอยโค้ด → ย้ายข้อมูล → ค่อยลบคอลัมน์เก่าในรอบถัดไป)"

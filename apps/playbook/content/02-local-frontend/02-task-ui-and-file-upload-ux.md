@@ -1,38 +1,38 @@
 ---
 id: "02-02"
 module: "02-local-frontend"
-moduleTitle: "Local Frontend App"
+moduleTitle: "สร้าง Local Frontend App"
 order: 9
-title: "Task Dashboard, File Upload UX & Cold-Start Handling"
-subtitle: "Build TaskForm, TaskList, FileUploader, Render wake-up UX, and Vitest UI tests"
+title: "หน้า Task Dashboard, UX อัปโหลดไฟล์ และรับมือ Cold Start"
+subtitle: "สร้าง TaskForm, TaskList, FileUploader 3 ขั้นตอน, แจ้งเตือน Render Cold Start และเทสต์ UI"
 estimatedMinutes: 35
 difficulty: "intermediate"
 tools: ["React", "Tailwind CSS", "Fetch API", "Vitest", "Testing Library"]
 checklist:
-  - "Implement TaskForm and TaskList with status filtering and quick status toggle"
-  - "Implement FileUploader performing the 3-step Presigned URL upload flow with client-side size/MIME checks"
-  - "Add a slow-request cold-start banner when Render free tier takes > 3 seconds to wake up"
-  - "Write and pass frontend component tests in src/__tests__/TaskList.test.tsx"
+  - "สร้าง TaskForm และ TaskList ที่กรองตามสถานะและสลับสถานะงานได้สะดวก"
+  - "สร้าง FileUploader ที่ทำงานครบ 3 ขั้นตอนของ Presigned URL พร้อมตรวจขนาดและนามสกุลไฟล์"
+  - "เพิ่มแบนเนอร์แจ้งเตือนเมื่อ Render Free-Tier ใช้เวลาปลุกเซิร์ฟเวอร์เกิน 3 วินาที"
+  - "เขียนและรัน Frontend Component Test ใน src/__tests__/TaskList.test.tsx ให้ผ่าน"
 ---
 
-## Why This Matters
+## ทำไมเรื่องนี้ถึงสำคัญ
 
-Infrastructure directly shapes user experience. Two cloud realities show up straight in your React code:
-1. **Direct S3/R2 Presigned Uploads:** Your `FileUploader` component must validate file type/size locally, request a presigned `PUT` URL from Express, `PUT` the raw file bytes directly to R2/MinIO (without `credentials: 'include'`), and finally save the attachment metadata to Express.
-2. **Render Free-Tier Cold Starts:** When a recruiter opens your live link after 15 minutes of idle time, the first API request takes ~30–50 seconds. Showing a friendly *"Waking up free-tier backend server..."* indicator after 3 seconds turns an apparent freeze into a polished engineering detail!
+โครงสร้างพื้นฐานส่งผลต่อประสบการณ์ผู้ใช้ (UX) โดยตรง มี 2 เรื่องจริงจากฝั่ง Cloud ที่ต้องออกแบบรองรับในโค้ด React:
+1. **การอัปโหลดตรงเข้า S3/R2 (Presigned URL):** คอมโพเนนต์ `FileUploader` ต้องตรวจชนิด/ขนาดไฟล์เบื้องต้น, ขอ Presigned `PUT` URL จาก Express, ยิง `PUT` ส่งไฟล์ดิบตรงไป R2/MinIO (โดย **ไม่** แนบ `credentials: 'include'`), แล้วค่อยแจ้ง Express ให้บันทึก Metadata ลง DB
+2. **Render Free-Tier Cold Start:** เมื่อผู้สัมภาษณ์เปิดลิงก์พอร์ตโฟลิโอของคุณหลังไม่มีคนเข้าเกิน 15 นาที Request แรกจะใช้เวลา ~30–50 วินาที การขึ้นข้อความแจ้งชัดเจนหลังผ่านไป 3 วินาที (*"กำลังปลุกเซิร์ฟเวอร์ Render Free-Tier (~30 วินาที)..."*) จะเปลี่ยนอาการเหมือนเว็บค้างให้กลายเป็นจุดโชว์ความเข้าใจระบบ
 
-## Tools & Core Concepts
+## เครื่องมือและแนวคิดหลัก
 
-- **3-Step Client Upload Orchestration:**
-  1. `POST /api/uploads/presign` → receives `{ uploadUrl, objectKey }`
-  2. `PUT uploadUrl` with raw `file` body and exact `Content-Type` header → uploads directly to MinIO / R2
-  3. `POST /api/tasks/:id/attachments` → persists metadata in PostgreSQL
-- **Client-Side Guardrails (UX, not security):** Rejecting files > `5 MB` or non-image/PDF files before hitting the backend saves latency, while the backend enforces the authoritative check.
-- **Vitest + `@testing-library/react`:** Tests rendered UI behavior (`TaskList` renders titles, status badges, and triggers callbacks) quickly in `jsdom`.
+- **3 ขั้นตอนการอัปโหลดจากฝั่ง Client:**
+  1. `POST /api/uploads/presign` → ได้ `{ uploadUrl, objectKey }`
+  2. `PUT uploadUrl` พร้อม body เป็น `file` ดิบและ header `Content-Type` ตรงกันเป๊ะ → อัปโหลดตรงเข้า MinIO / R2
+  3. `POST /api/tasks/:id/attachments` → บันทึก Metadata ลง PostgreSQL
+- **Client-Side Validation (เพื่อ UX ไม่ใช่ Security):** ดักไฟล์เกิน `5 MB` หรือไม่ใช่รูป/PDF ตั้งแต่หน้าบ้านเพื่อประหยัดเวลา ส่วน Backend จะตรวจซ้ำอีกครั้งเป็นด่านความปลอดภัยจริง
+- **Vitest + `@testing-library/react`:** เทสต์หน้าตาและพฤติกรรมคอมโพเนนต์ใน `jsdom` ได้รวดเร็ว
 
-## Step-by-Step Build Guide
+## ขั้นตอนการลงมือสร้าง
 
-### 1. Build `src/components/FileUploader.tsx`
+### 1. สร้าง `src/components/FileUploader.tsx`
 
 ```tsx
 import { useState } from 'react';
@@ -56,17 +56,17 @@ export function FileUploader({ taskId, onUploaded }: Props) {
     setError(null);
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-      setError('Only JPEG, PNG, WebP, and PDF files are allowed.');
+      setError('รองรับเฉพาะไฟล์ JPEG, PNG, WebP และ PDF เท่านั้น');
       return;
     }
     if (file.size > MAX_BYTES) {
-      setError('File exceeds the 5 MB limit.');
+      setError('ขนาดไฟล์ต้องไม่เกิน 5 MB');
       return;
     }
 
     setUploading(true);
     try {
-      // Step 1: Request Presigned PUT URL from Express
+      // ขั้นตอน 1: ขอ Presigned PUT URL จาก Express
       const { uploadUrl, objectKey } = await apiFetch<{
         uploadUrl: string;
         objectKey: string;
@@ -80,7 +80,7 @@ export function FileUploader({ taskId, onUploaded }: Props) {
         }),
       });
 
-      // Step 2: Upload raw binary directly to S3 / R2 / MinIO (NO credentials: 'include')
+      // ขั้นตอน 2: อัปโหลดไฟล์ดิบตรงเข้า S3 / R2 / MinIO (ห้ามใส่ credentials: 'include')
       const putRes = await fetch(uploadUrl, {
         method: 'PUT',
         headers: { 'Content-Type': file.type },
@@ -90,7 +90,7 @@ export function FileUploader({ taskId, onUploaded }: Props) {
         throw new Error(`Storage upload failed (${putRes.status})`);
       }
 
-      // Step 3: Save metadata in PostgreSQL
+      // ขั้นตอน 3: บันทึก Metadata ลง PostgreSQL
       await apiFetch(`/api/tasks/${taskId}/attachments`, {
         method: 'POST',
         body: JSON.stringify({
@@ -103,7 +103,7 @@ export function FileUploader({ taskId, onUploaded }: Props) {
 
       onUploaded();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload failed');
+      setError(err instanceof Error ? err.message : 'อัปโหลดไม่สำเร็จ');
     } finally {
       setUploading(false);
       e.target.value = '';
@@ -113,7 +113,7 @@ export function FileUploader({ taskId, onUploaded }: Props) {
   return (
     <div className="mt-2">
       <label className="inline-flex cursor-pointer items-center gap-2 rounded border px-3 py-1.5 text-sm">
-        <span>{uploading ? 'Uploading...' : 'Attach Image / PDF'}</span>
+        <span>{uploading ? 'กำลังอัปโหลด...' : 'แนบรูปภาพ / PDF'}</span>
         <input
           type="file"
           className="hidden"
@@ -128,9 +128,9 @@ export function FileUploader({ taskId, onUploaded }: Props) {
 }
 ```
 
-### 2. Cold-Start Wake-Up Indicator in `DashboardPage.tsx`
+### 2. แจ้งเตือน Render Cold Start ใน `DashboardPage.tsx`
 
-Use a 3-second timer whenever initial loading is active:
+จับเวลา 3 วินาทีระหว่างโหลดข้อมูลครั้งแรก:
 
 ```tsx
 const [wakingUp, setWakingUp] = useState(false);
@@ -145,9 +145,9 @@ useEffect(() => {
 }, [loadingTasks]);
 ```
 
-When `wakingUp` is `true`, show a clear status notice: *"Waking up Render free-tier backend (~30s on first request after idle)..."*.
+เมื่อ `wakingUp` เป็น `true` ให้แสดงแถบแจ้งเตือนนุ่ม ๆ ว่า *"กำลังปลุก Backend บน Render Free-Tier (~30 วินาทีสำหรับการเปิดใช้งานครั้งแรก)..."*
 
-### 3. Write Frontend Component Test (`src/__tests__/TaskList.test.tsx`)
+### 3. เขียนเทสต์คอมโพเนนต์ (`src/__tests__/TaskList.test.tsx`)
 
 ```tsx
 import { render, screen } from '@testing-library/react';
@@ -155,7 +155,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TaskList } from '../components/TaskList';
 
 describe('TaskList', () => {
-  it('renders task titles and empty state accurately', () => {
+  it('renders task titles accurately', () => {
     render(
       <TaskList
         tasks={[
@@ -178,29 +178,27 @@ describe('TaskList', () => {
 });
 ```
 
-## Verification Checkpoint
-
-Run frontend typecheck, tests, and production bundle check:
+## จุดตรวจสอบก่อนไปต่อ
 
 ```bash
 cd apps/task-tracker/frontend
 npm run typecheck && npm test && npm run build
 ```
 
-Expected: Zero TypeScript errors, Vitest passes, and `dist/` builds cleanly.
+ผลลัพธ์ที่คาดหวัง: Typecheck, Vitest และ `vite build` ผ่านครบทั้งหมด
 
-## Common Pitfalls & Troubleshooting
+## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **Sending `credentials: 'include'` to the S3/R2 Presigned URL:** Never reuse `apiFetch` for Step 2 (`PUT uploadUrl`). S3/R2 presigned URLs authenticate via query-string HMAC signatures; sending cookies triggers CORS preflight failures if the bucket CORS does not allow credentials.
+> **เผลอส่ง `credentials: 'include'` ไปยัง S3/R2 Presigned URL:** ห้ามใช้ `apiFetch` ในขั้นตอนที่ 2 (`PUT uploadUrl`) เพราะ S3/R2 ยืนยันสิทธิ์ด้วยลายเซ็นใน Query String อยู่แล้ว การแนบ Cookie จะทำให้ติด CORS preflight error ทันที
 
 > [!WARNING]
-> **`Content-Type` header mismatch on Presigned PUT:** The `Content-Type` header in `fetch(uploadUrl, { method: 'PUT' })` MUST match the exact `ContentType` used when the backend signed the `PutObjectCommand`—otherwise S3/R2 returns `403 SignatureDoesNotMatch`.
+> **Header `Content-Type` ตอน `PUT` ไม่ตรงกับตอนเซ็น:** ค่า `Content-Type` ใน `fetch(uploadUrl)` ต้องตรงกับ `ContentType` ที่ Backend ใช้เซ็น `PutObjectCommand` ทุกตัวอักษร ไม่อย่างนั้น S3/R2 จะตอบ `403 SignatureDoesNotMatch`
 
-## Interview Deep-Dive
+## เจาะลึกคำถามสัมภาษณ์ (Interview Deep-Dive)
 
-### Q: Why validate file size and MIME type on BOTH the frontend and the backend?
-"Frontend validation gives instant UX feedback and avoids unnecessary network round trips, but anyone can bypass the browser with `curl`. Backend validation on `/api/uploads/presign` (plus signing the exact `ContentType` and `ContentLength` into the S3 signature) is the real security boundary."
+### Q: Why validate file size and MIME type on both the frontend and backend? (ทำไมต้องตรวจขนาดและชนิดไฟล์ทั้ง Frontend และ Backend)
+"Frontend validation ช่วยให้ผู้ใช้รู้ผลทันทีโดยไม่ต้องเสียเวลายิง Request แต่ใครก็สามารถยิง `curl` ข้ามหน้าเว็บได้ ดังนั้น Backend validation ที่ `/api/uploads/presign` (ควบคู่กับการเซ็น `ContentType` และ `ContentLength` ล็อกลงใน Presigned URL) จึงเป็นด่านความปลอดภัยที่แท้จริง"
 
-### Q: What happens if Step 2 (upload to R2) succeeds, but the user closes the tab before Step 3 (saving DB metadata)?
-"That leaves an **orphaned object** in the bucket. In production, you mitigate this with an S3/R2 **Lifecycle Rule** that auto-deletes unconfirmed objects under a `tmp/` prefix after 24 hours, or a periodic cleanup job comparing bucket keys against PostgreSQL."
+### Q: What happens if direct upload to R2 succeeds, but the user closes the tab before saving metadata to PostgreSQL? (ถ้าอัปโหลดขึ้น R2 สำเร็จแล้วแต่ผู้ใช้ปิดแท็บก่อนบันทึก DB จะเกิดอะไรขึ้น)
+"จะเกิดไฟล์ค้าง (**Orphaned Object**) ใน Bucket ในระบบ Production จริงเราจะตั้ง **Lifecycle Rule** บน S3/R2 ให้ลบไฟล์ชั่วคราวที่ยังไม่ได้ยืนยันอัตโนมัติหลัง 24 ชั่วโมง หรือมี Background Job คอยกวาดเทียบ Key ใน Bucket กับฐานข้อมูล"
