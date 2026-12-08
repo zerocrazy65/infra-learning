@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  playbook:
+    name: Playbook (Typecheck, Test, Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/playbook
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/playbook/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  # Phase 4 (Enable once apps/task-tracker is implemented following Chapter 06-01):
+  # - task-tracker-backend (prisma generate, tsc --noEmit, vitest, build)
+  # - task-tracker-frontend (tsc --noEmit, vitest, build)
+  # - docker-build (verify multi-stage backend & frontend Dockerfiles)

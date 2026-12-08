@@ -20,8 +20,8 @@ This repository houses two web applications designed for mastering **Infrastruct
 |---|---|---|
 | **Phase 1** | Overall architecture, curriculum design, folder naming, spec & plan, `AGENTS.md` | Completed |
 | **Phase 2** | Complete empty monorepo folder & 0-byte file skeleton (`apps/playbook` + `apps/task-tracker`) | Completed |
-| **Phase 3.1** | Build `apps/playbook` core app + author all 20 English Markdown chapters + tests + CI | Next |
-| **Phase 3.2** | Install `ui-ux-pro-max` in `.agents/skills/`, redesign mobile-first UI + Thai-ready typography + SVG illustrations | Pending |
+| **Phase 3.1** | Build `apps/playbook` core app + author all 20 English Markdown chapters + tests + CI | Completed |
+| **Phase 3.2** | Install `ui-ux-pro-max` in `.agents/skills/`, redesign mobile-first UI + Thai-ready typography + SVG illustrations | Next |
 | **Phase 3.3** | Remove `ui-ux-pro-max` completely, install `impeccable` in `.agents/skills/`, audit & polish | Pending |
 | **Phase 3.4** | Translate Playbook prose & UI in-place to natural Thai + comprehensive final QA | Pending |
 | **Phase 4** | User builds `apps/task-tracker` step-by-step using `apps/playbook` | Pending (User-led) |

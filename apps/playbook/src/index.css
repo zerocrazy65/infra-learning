@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* Base highlight.js dark syntax palette */
+.hljs {
+  color: #e2e8f0;
+  background: transparent;
+}
+.hljs-comment,
+.hljs-quote {
+  color: #94a3b8;
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal {
+  color: #38bdf8;
+}
+.hljs-string,
+.hljs-doctag,
+.hljs-regexp {
+  color: #86efac;
+}
+.hljs-title,
+.hljs-section,
+.hljs-selector-id {
+  color: #facc15;
+}
+.hljs-number,
+.hljs-attr,
+.hljs-variable,
+.hljs-template-variable {
+  color: #f472b6;
+}
+.hljs-built_in,
+.hljs-type {
+  color: #c084fc;
+}
+
+html {
+  scroll-behavior: smooth;
+}
