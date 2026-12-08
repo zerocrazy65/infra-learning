@@ -1,0 +1,16 @@
+# Infra-Learning Playbook
+
+> คู่มือลงมือทำจริงสำหรับสร้าง Personal Task & File Tracker ครบ 7 โมดูล 20 บทเรียน บน Free-Tier Cloud 100% คู่กับโดเมน *.katapat.dev
+
+- Website: https://playbook.katapat.dev/
+- Glossary: https://playbook.katapat.dev/glossary
+- Sitemap: https://playbook.katapat.dev/sitemap.xml
+
+## Core Stack
+- Frontend: React + Vite + TypeScript + Tailwind CSS (Vercel: tasks.katapat.dev)
+- Backend: Node.js + Express + Prisma ORM (Render Docker: api.tasks.katapat.dev)
+- Auth: JWT in HttpOnly Cookie (Domain=.katapat.dev)
+- Database: PostgreSQL (Local Docker -> Neon)
+- Cache: Redis Cache-Aside TTL 60s (Local Docker -> Upstash)
+- Object Storage: Private S3 Presigned PUT/GET (Local MinIO -> Cloudflare R2)
+- Infra & CI/CD: Multi-stage Docker, Nginx Reverse Proxy, GitHub Actions
