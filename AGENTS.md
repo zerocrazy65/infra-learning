@@ -44,8 +44,9 @@ This repository houses two web applications designed for mastering **Infrastruct
    - Phase 3.1–3.3 author Playbook content in **English** first; Phase 3.4 replaces prose and UI **in-place with natural Thai** (no bilingual toggle).
    - SVG/Mermaid diagrams keep concise English technical labels with Thai captions below in Phase 3.4. Interview Q&A cards pair English interview keywords/questions with clear Thai explanations and model answers.
    - Phase 3.2 configures Thai + Latin font pairing (`IBM Plex Sans Thai` / `Noto Sans Thai` + Latin display/sans + `JetBrains Mono`) and Thai-friendly line-height (`1.75–1.85`) upfront.
-5. **Checkpoints:**
+5. **Checkpoints & Git Push:**
    - Pause briefly for user confirmation after Phase 2, Phase 3.1, Phase 3.2, Phase 3.3, and Phase 3.4.
+   - Once the user confirms a checkpoint (and `origin` remote is configured), commit any pending updates and `git push origin main` immediately.
 
 ---
 
