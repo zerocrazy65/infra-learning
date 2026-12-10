@@ -46,11 +46,12 @@ coverage
 
 ```dockerfile
 # Stage 1: Build TypeScript & generate Prisma Client
-FROM node:22-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 COPY prisma ./prisma/
+COPY prisma.config.ts ./
 RUN npm ci
 
 COPY tsconfig.json ./
@@ -58,15 +59,16 @@ COPY src ./src/
 RUN npx prisma generate && npm run build
 
 # Stage 2: Production runtime (minimal & non-root)
-FROM node:22-alpine AS runner
+FROM node:24-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
-# Prisma query engine บน Alpine จำเป็นต้องใช้ OpenSSL
+# Prisma engine บน Alpine แนะนำให้มี OpenSSL พร้อมใช้งาน
 RUN apk add --no-cache openssl
 
 COPY package.json package-lock.json ./
 COPY prisma ./prisma/
+COPY prisma.config.ts ./
 RUN npm ci --omit=dev && npx prisma generate
 
 COPY --from=builder /app/dist ./dist
@@ -88,7 +90,7 @@ CMD ["sh", "-c", "npx prisma migrate deploy && node dist/server.js"]
 
 ```dockerfile
 # Stage 1: Compile React + Vite static bundle
-FROM node:22-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 
 ARG VITE_API_URL=""

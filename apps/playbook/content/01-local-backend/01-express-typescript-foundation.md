@@ -52,8 +52,8 @@ API ระดับ Production ควร **ปฏิเสธการสตา�
 
 ```bash
 cd apps/task-tracker/backend
-npm install express cors cookie-parser helmet express-rate-limit zod pino pino-http bcryptjs jsonwebtoken @prisma/client prisma ioredis @aws-sdk/client-s3 @aws-sdk/s3-request-presigner
-npm install -D typescript tsx @types/node @types/express @types/cors @types/cookie-parser @types/bcryptjs @types/jsonwebtoken vitest supertest @types/supertest
+npm install express cors cookie-parser helmet express-rate-limit zod pino pino-http dotenv bcryptjs jsonwebtoken @prisma/client @prisma/adapter-pg pg prisma ioredis @aws-sdk/client-s3 @aws-sdk/s3-request-presigner
+npm install -D typescript tsx @types/node @types/express @types/cors @types/cookie-parser @types/bcryptjs @types/jsonwebtoken @types/pg vitest supertest @types/supertest
 ```
 
 ### 2. ตั้งค่า `tsconfig.json`
@@ -64,6 +64,7 @@ npm install -D typescript tsx @types/node @types/express @types/cors @types/cook
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    "types": ["node"],
     "rootDir": "src",
     "outDir": "dist",
     "strict": true,
@@ -79,7 +80,7 @@ npm install -D typescript tsx @types/node @types/express @types/cors @types/cook
 ### 3. ตรวจ `.env` แบบ Fail-Fast (`src/config/env.ts`)
 
 ```ts
-import { z } from 'zod';
+import { flattenError, z } from 'zod';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -92,8 +93,8 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   REDIS_URL: z.string().optional().default(''),
   S3_REGION: z.string().default('auto'),
-  S3_ENDPOINT: z.string().url(),
-  S3_PUBLIC_ENDPOINT: z.string().url().optional(),
+  S3_ENDPOINT: z.url(),
+  S3_PUBLIC_ENDPOINT: z.url().optional(),
   S3_BUCKET: z.string().min(1),
   S3_ACCESS_KEY_ID: z.string().min(1),
   S3_SECRET_ACCESS_KEY: z.string().min(1),
@@ -105,7 +106,7 @@ const envSchema = z.object({
 
 const parsed = envSchema.safeParse(process.env);
 if (!parsed.success) {
-  console.error('Invalid environment variables:', parsed.error.flatten().fieldErrors);
+  console.error('Invalid environment variables:', flattenError(parsed.error).fieldErrors);
   process.exit(1);
 }
 
@@ -118,15 +119,15 @@ export const env = parsed.data;
 
 ```ts
 import type { NextFunction, Request, Response } from 'express';
-import type { ZodSchema } from 'zod';
+import { flattenError, type ZodType } from 'zod';
 
-export function validateBody(schema: ZodSchema) {
+export function validateBody(schema: ZodType) {
   return (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.body);
     if (!result.success) {
       res.status(400).json({
         error: 'Validation failed',
-        details: result.error.flatten().fieldErrors,
+        details: flattenError(result.error).fieldErrors,
       });
       return;
     }
@@ -200,7 +201,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import pinoHttp from 'pino-http';
+import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
 import { healthRouter } from './routes/health.routes.js';
 import { errorMiddleware } from './middleware/error.middleware.js';

@@ -25,7 +25,7 @@ Database Schema คือกระดูกสันหลังของระ�
   - `User` 1 คนมีได้หลาย `Task`
   - `Task` 1 งานแนบได้หลาย `Attachment` (ทั้งรูปและ PDF)
   - `onDelete: Cascade` ทำให้เมื่อลบ Task แถวใน `Attachment` จะถูกลบตามอัตโนมัติ (โดย Service ของเราจะตามลบไฟล์บน S3 ด้วย)
-- **`DATABASE_URL` กับ `DIRECT_URL`:** บน Neon ทราฟฟิกปกติจะวิ่งผ่าน **PgBouncer Connection Pooler** (`DATABASE_URL`) แต่คำสั่ง Prisma Migration ต้องใช้การเชื่อมต่อตรงแบบไม่ผ่าน Pooler (`DIRECT_URL`) การประกาศไว้ทั้งคู่ใน `schema.prisma` ตั้งแต่ตอนนี้ทำให้ตอนขึ้นคลาวด์ในโมดูล 05 ลื่นไหลทันที
+- **`DATABASE_URL` กับ `DIRECT_URL` (Prisma 7):** บน Neon ทราฟฟิกปกติจะวิ่งผ่าน **PgBouncer Connection Pooler** (`DATABASE_URL` ที่ส่งเข้า `@prisma/adapter-pg` ใน `src/config/prisma.ts`) แต่คำสั่ง Prisma Migration ต้องใช้การเชื่อมต่อตรงแบบไม่ผ่าน Pooler (`DIRECT_URL` ที่กำหนดใน `prisma.config.ts`) การแยกไว้ตั้งแต่ตอนนี้ทำให้ตอนขึ้นคลาวด์ในโมดูล 05 ลื่นไหลทันที
 - **Indexes:** การใส่ `@@index([userId, status])` ช่วยให้การกรองรายการงานของผู้ใช้เร็วขึ้นมากโดยไม่ต้องสแกนทั้งตาราง
 
 ## ขั้นตอนการลงมือสร้าง
@@ -50,9 +50,7 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
 }
 
 enum TaskStatus {
@@ -108,41 +106,68 @@ model Attachment {
 }
 ```
 
-### 3. สร้างและรัน Migration แรก
+### 3. สร้าง `apps/task-tracker/backend/prisma.config.ts` (สำหรับ Prisma 7)
+
+ใน Prisma 7 การระบุ URL สำหรับคำสั่ง Migrate ย้ายมาอยู่ที่ `prisma.config.ts` แทน `schema.prisma`:
+
+```ts
+import 'dotenv/config';
+import { defineConfig } from 'prisma/config';
+
+export default defineConfig({
+  schema: 'prisma/schema.prisma',
+  migrations: {
+    path: 'prisma/migrations',
+  },
+  datasource: {
+    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL,
+  },
+});
+```
+
+> [!TIP]
+> การใช้ `process.env.DIRECT_URL ?? process.env.DATABASE_URL` แทน `env('DIRECT_URL')` ช่วยให้คำสั่ง `npx prisma generate` ตอน build Docker Image ทำงานผ่านได้แม้ยังไม่ได้ส่งค่า `.env` เข้าไปในขั้น build
+
+### 4. สร้างและรัน Migration แรก
 
 ```bash
 cd apps/task-tracker/backend
+cp ../.env.example .env
 npx prisma migrate dev --name init_schema
 npx prisma generate
 ```
 
 ลองเปิดอ่านไฟล์ `prisma/migrations/<timestamp>_init_schema/migration.sql` ทุกครั้งเพื่อให้เห็นคำสั่ง SQL จริงที่ Prisma รันลง PostgreSQL
 
-### 4. สร้าง Prisma Singleton (`src/config/prisma.ts`)
+### 5. สร้าง Prisma Singleton ด้วย Driver Adapter (`src/config/prisma.ts`)
 
 ```ts
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
+import { env } from './env.js';
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+
+const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
 
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
+    adapter,
+    log: env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
   });
 
-if (process.env.NODE_ENV !== 'production') {
+if (env.NODE_ENV !== 'production') {
   globalForPrisma.prisma = prisma;
 }
 ```
 
-### 5. สร้างสคริปต์ข้อมูลตัวอย่าง (`prisma/seed.ts`)
+### 6. สร้างสคริปต์ข้อมูลตัวอย่าง (`prisma/seed.ts`)
 
 ```ts
+import 'dotenv/config';
 import bcrypt from 'bcryptjs';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '../src/config/prisma.js';
 
 async function main() {
   const passwordHash = await bcrypt.hash('DemoPass123!', 10);

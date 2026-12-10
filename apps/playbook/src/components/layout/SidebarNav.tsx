@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { BookMarked, CheckCircle2, Circle, Home } from 'lucide-react';
+import { BookMarked, CheckCircle2, Circle, Home, Layers } from 'lucide-react';
 import { getModules } from '../../lib/content';
 import { getChapterCompletion } from '../../lib/progress';
 import type { ProgressState } from '../../types/playbook';
@@ -41,6 +41,19 @@ export function SidebarNav({ progress, onNavigate }: SidebarNavProps) {
         >
           <BookMarked className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span>คำศัพท์ พอร์ต &amp; คำสั่ง</span>
+        </Link>
+        <Link
+          to="/versions"
+          onClick={onNavigate}
+          aria-current={pathname === '/versions' ? 'page' : undefined}
+          className={`flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 py-2 font-medium transition-colors duration-150 ${
+            pathname === '/versions'
+              ? 'bg-[var(--color-accent-soft)] font-semibold text-teal-900 ring-1 ring-[var(--color-accent-border)]'
+              : 'text-slate-700 hover:bg-[var(--color-surface-subtle)] hover:text-slate-950'
+          }`}
+        >
+          <Layers className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <span>เวอร์ชัน &amp; Tech Stack</span>
         </Link>
       </div>
 

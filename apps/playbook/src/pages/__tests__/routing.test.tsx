@@ -68,4 +68,16 @@ describe('Playbook routing and core views (Thai)', () => {
     expect(screen.getByRole('heading', { level: 1, name: /Glossary/i })).toBeTruthy();
     expect(screen.getByText(/DATABASE_URL & DIRECT_URL/i)).toBeTruthy();
   });
+
+  it('renders VersionsPage with verified stack versions across all modules on /versions', () => {
+    render(
+      <MemoryRouter initialEntries={['/versions']}>
+        <PlaybookRoutes />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('heading', { level: 1, name: /Verified Versions/i })).toBeTruthy();
+    expect(screen.getByText(/prisma \+ @prisma\/client/i)).toBeTruthy();
+    expect(screen.getByText(/\^7\.10\.x/i)).toBeTruthy();
+  });
 });

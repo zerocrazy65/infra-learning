@@ -65,3 +65,20 @@ export interface GlossaryEntry {
   example?: string;
   chapterPath: string;
 }
+
+export type VersionCategory =
+  | 'runtime'
+  | 'backend'
+  | 'frontend'
+  | 'docker'
+  | 'cloud-ci';
+
+export interface VersionEntry {
+  name: string;
+  version: string;
+  category: VersionCategory;
+  modules: string[];
+  role: string;
+  notes?: string;
+  chapterPath: string;
+}

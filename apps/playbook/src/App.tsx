@@ -10,6 +10,7 @@ import { AppShell } from './components/layout/AppShell';
 import { HomePage } from './pages/HomePage';
 import { ChapterPage } from './pages/ChapterPage';
 import { GlossaryPage } from './pages/GlossaryPage';
+import { VersionsPage } from './pages/VersionsPage';
 
 export function PlaybookRoutes() {
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress());
@@ -49,6 +50,7 @@ export function PlaybookRoutes() {
           }
         />
         <Route path="/glossary" element={<GlossaryPage />} />
+        <Route path="/versions" element={<VersionsPage />} />
         <Route
           path="*"
           element={
