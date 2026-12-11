@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertCircle,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -12,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { apiFetch } from '../lib/api';
 import { AppShell } from '../components/layout/AppShell';
 import { Select, type SelectOption } from '../components/ui/Select';
 import { SlideOver } from '../components/ui/SlideOver';
@@ -25,6 +27,7 @@ import type {
   Task,
   TaskPriority,
   TaskStatus,
+  TasksResponse,
 } from '../types/task';
 
 type StatusFilter = 'ALL' | TaskStatus;
@@ -63,64 +66,6 @@ const NEXT_STATUS: Record<TaskStatus, TaskStatus> = {
   DONE: 'TODO',
 };
 
-function offsetDateIso(daysFromToday: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + daysFromToday);
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}T00:00:00.000Z`;
-}
-
-const PREVIEW_TASKS: Task[] = [
-  {
-    id: 'preview-1',
-    title: 'Connect React API client with credentials: include',
-    description:
-      'Implement src/lib/api.ts and wire AuthContext to /api/auth/me in Module 02-01.',
-    status: 'IN_PROGRESS',
-    priority: 'HIGH',
-    dueDate: offsetDateIso(1),
-    attachments: [
-      {
-        id: 'att-1',
-        taskId: 'preview-1',
-        fileName: 'auth-cookie-flow.png',
-        mimeType: 'image/png',
-        sizeBytes: 184320,
-      },
-    ],
-  },
-  {
-    id: 'preview-2',
-    title: 'Implement 3-step S3 Presigned URL upload',
-    description:
-      'Request presigned PUT URL, upload file directly to MinIO/R2, then persist metadata.',
-    status: 'TODO',
-    priority: 'HIGH',
-    dueDate: offsetDateIso(4),
-    attachments: [
-      {
-        id: 'att-2',
-        taskId: 'preview-2',
-        fileName: 'r2-cors-policy.pdf',
-        mimeType: 'application/pdf',
-        sizeBytes: 412672,
-      },
-    ],
-  },
-  {
-    id: 'preview-3',
-    title: 'Verify backend Vitest suite & Prisma migrations',
-    description:
-      'Module 01 backend API, auth guard, and health endpoint checks.',
-    status: 'DONE',
-    priority: 'MEDIUM',
-    dueDate: null,
-    attachments: [],
-  },
-];
-
 function getGreeting(): string {
   const hour = new Date().getHours();
   if (hour < 12) return 'Good Morning';
@@ -141,12 +86,41 @@ export function DashboardPage() {
   const desktopSearchRef = useRef<HTMLInputElement>(null);
   const mobileSearchRef = useRef<HTMLInputElement>(null);
 
-  // TODO (Module 02 — Chapter 02-02): Replace local preview state with GET /api/tasks
-  const [tasks, setTasks] = useState<Task[]>(PREVIEW_TASKS);
-  const [loadingTasks] = useState(false);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loadingTasks, setLoadingTasks] = useState(true);
+  const [savingTask, setSavingTask] = useState(false);
+  const [wakingUp, setWakingUp] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // TODO (Module 02 — Chapter 02-02): Add 3-second Render Cold Start timer tied to `loadingTasks`
-  const [wakingUp] = useState(false);
+  const fetchTasks = useCallback(async (showLoader = false) => {
+    if (showLoader) {
+      setLoadingTasks(true);
+    }
+    try {
+      const res = await apiFetch<TasksResponse>('/api/tasks?limit=50');
+      setTasks(res.items);
+      setError(null);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to load tasks from server.'
+      );
+    } finally {
+      setLoadingTasks(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchTasks(true);
+  }, [fetchTasks]);
+
+  useEffect(() => {
+    if (!loadingTasks) {
+      setWakingUp(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setWakingUp(true), 3000);
+    return () => window.clearTimeout(timer);
+  }, [loadingTasks]);
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('ALL');
@@ -268,50 +242,72 @@ export function DashboardPage() {
     setPage(1);
   }
 
-  function handleSaveTask(input: CreateTaskInput) {
-    if (editingTask) {
-      // TODO (Module 02 — Chapter 02-02): Call PATCH /api/tasks/${editingTask.id} via apiFetch
-      setTasks((prev) =>
-        prev.map((t) =>
-          t.id === editingTask.id
-            ? {
-                ...t,
-                title: input.title,
-                description: input.description ?? null,
-                status: input.status ?? t.status,
-                priority: input.priority ?? t.priority,
-                dueDate: input.dueDate ?? null,
-              }
-            : t
-        )
+  async function handleSaveTask(input: CreateTaskInput) {
+    setSavingTask(true);
+    setError(null);
+    try {
+      if (editingTask) {
+        const { task } = await apiFetch<{ task: Task }>(
+          `/api/tasks/${editingTask.id}`,
+          {
+            method: 'PATCH',
+            body: JSON.stringify(input),
+          }
+        );
+        setTasks((prev) =>
+          prev.map((t) => (t.id === editingTask.id ? task : t))
+        );
+      } else {
+        const { task } = await apiFetch<{ task: Task }>('/api/tasks', {
+          method: 'POST',
+          body: JSON.stringify(input),
+        });
+        setTasks((prev) => [task, ...prev]);
+      }
+      closeDrawer();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to save task.'
       );
-    } else {
-      // TODO (Module 02 — Chapter 02-02): Call POST /api/tasks via apiFetch
-      const created: Task = {
-        id: `local-${Date.now()}`,
-        title: input.title,
-        description: input.description ?? null,
-        status: input.status ?? 'TODO',
-        priority: input.priority ?? 'MEDIUM',
-        dueDate: input.dueDate ?? null,
-        attachments: [],
-      };
-      setTasks((prev) => [created, ...prev]);
+    } finally {
+      setSavingTask(false);
     }
-    closeDrawer();
   }
 
-  function handleToggleStatus(task: Task) {
+  async function handleToggleStatus(task: Task) {
     const nextStatus = NEXT_STATUS[task.status];
-    // TODO (Module 02 — Chapter 02-02): Call PATCH /api/tasks/${task.id} with { status: nextStatus }
+    setError(null);
     setTasks((prev) =>
       prev.map((t) => (t.id === task.id ? { ...t, status: nextStatus } : t))
     );
+    try {
+      const { task: updated } = await apiFetch<{ task: Task }>(
+        `/api/tasks/${task.id}`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ status: nextStatus }),
+        }
+      );
+      setTasks((prev) => prev.map((t) => (t.id === task.id ? updated : t)));
+    } catch (err) {
+      // Revert optimistic update if the server rejects the change
+      setTasks((prev) => prev.map((t) => (t.id === task.id ? task : t)));
+      setError(
+        err instanceof Error ? err.message : 'Failed to update task status.'
+      );
+    }
   }
 
-  function handleDeleteTask(taskId: string) {
-    // TODO (Module 02 — Chapter 02-02): Call DELETE /api/tasks/${taskId} via apiFetch
-    setTasks((prev) => prev.filter((t) => t.id !== taskId));
+  async function handleDeleteTask(taskId: string) {
+    setError(null);
+    try {
+      await apiFetch(`/api/tasks/${taskId}`, { method: 'DELETE' });
+      setTasks((prev) => prev.filter((t) => t.id !== taskId));
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to delete task.'
+      );
+    }
   }
 
   function handleDownloadAttachment(attachment: Attachment) {
@@ -353,7 +349,7 @@ export function DashboardPage() {
   }
 
   function handleRefreshTasks() {
-    // TODO (Module 02 — Chapter 02-02): Refetch GET /api/tasks from backend
+    void fetchTasks();
   }
 
   function handleResetFilters() {
@@ -567,6 +563,39 @@ export function DashboardPage() {
 
         <ColdStartBanner visible={wakingUp} />
 
+        {error && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-900"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle
+                className="h-4 w-4 shrink-0 text-rose-600"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <span>{error}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => void fetchTasks(true)}
+                className="rounded-md px-2 py-1 font-medium text-rose-800 transition-colors hover:bg-rose-100"
+              >
+                Retry
+              </button>
+              <button
+                type="button"
+                onClick={() => setError(null)}
+                aria-label="Dismiss error"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-rose-700 transition-colors hover:bg-rose-100"
+              >
+                <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </button>
+            </div>
+          </div>
+        )}
+
         {notice && (
           <div
             role="status"
@@ -777,9 +806,16 @@ export function DashboardPage() {
             <button
               type="submit"
               form="task-drawer-form"
-              className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[var(--color-accent)] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--color-accent-hover)]"
+              disabled={savingTask}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[var(--color-accent)] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
             >
-              {editingTask ? 'Save changes' : 'Create task'}
+              {savingTask
+                ? editingTask
+                  ? 'Saving...'
+                  : 'Creating...'
+                : editingTask
+                  ? 'Save changes'
+                  : 'Create task'}
             </button>
           </div>
         }

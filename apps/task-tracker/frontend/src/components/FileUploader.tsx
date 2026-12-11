@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from 'react';
 import { AlertCircle, Loader2, Paperclip } from 'lucide-react';
+import { apiFetch } from '../lib/api';
 
 export const ALLOWED_MIME_TYPES = [
   'image/jpeg',
@@ -13,7 +14,7 @@ export const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 interface FileUploaderProps {
   taskId: string;
   onUploaded: () => void;
-  /** Optional local preview handler before Module 02 presigned upload is wired */
+  /** Optional local preview handler when running in preview mode or tests */
   onPreviewAttach?: (taskId: string, file: File) => void;
   disabled?: boolean;
 }
@@ -50,23 +51,52 @@ export function FileUploader({
 
     setUploading(true);
     try {
-      /**
-       * TODO (Module 02 — Chapter 02-02):
-       * Implement the 3-step Presigned URL upload flow here:
-       * 1. POST /api/uploads/presign with { taskId, fileName, mimeType, sizeBytes }
-       * 2. fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file })
-       *    (IMPORTANT: Do NOT pass credentials: 'include' to S3/R2/MinIO!)
-       * 3. POST /api/tasks/${taskId}/attachments with { fileName, mimeType, sizeBytes, objectKey }
-       * 4. Call onUploaded() to refresh the task list.
-       */
       if (onPreviewAttach) {
         onPreviewAttach(taskId, file);
         onUploaded();
-      } else {
-        setError(
-          'Upload logic not connected yet — implement the 3-step Presigned URL flow in FileUploader.tsx (Module 02-02).'
-        );
+        return;
       }
+
+      // Step 1: Request a short-lived Presigned PUT URL from Express
+      const { uploadUrl, objectKey } = await apiFetch<{
+        uploadUrl: string;
+        objectKey: string;
+      }>('/api/uploads/presign', {
+        method: 'POST',
+        body: JSON.stringify({
+          taskId,
+          fileName: file.name,
+          mimeType: file.type,
+          sizeBytes: file.size,
+        }),
+      });
+
+      // Step 2: Upload raw bytes directly to S3 / R2 / MinIO (never send credentials: 'include')
+      const putRes = await fetch(uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type },
+        body: file,
+      });
+      if (!putRes.ok) {
+        throw new Error(`Storage upload failed (${putRes.status})`);
+      }
+
+      // Step 3: Persist attachment metadata in PostgreSQL
+      await apiFetch(`/api/tasks/${taskId}/attachments`, {
+        method: 'POST',
+        body: JSON.stringify({
+          fileName: file.name,
+          mimeType: file.type,
+          sizeBytes: file.size,
+          objectKey,
+        }),
+      });
+
+      onUploaded();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Upload failed. Please try again.'
+      );
     } finally {
       setUploading(false);
       e.target.value = '';
