@@ -39,6 +39,11 @@ checklist:
 
 ### 1. เขียน `apps/task-tracker/nginx/nginx.conf`
 
+`nginx.conf` คือไฟล์ตั้งค่า "ประตูหน้า" (Reverse Proxy) ของระบบใน Docker Compose แบ่งเป็น 3 ส่วนสำคัญที่ควรดูให้เข้าใจ:
+- **`upstream`** — ตั้งชื่อเล่นให้ปลายทางภายใน Docker Network (`frontend:8080` และ `backend:4000`)
+- **`location /api/`** — ดักคำขอที่ขึ้นต้นด้วย `/api/` ส่งต่อให้ Express Backend พร้อมแนบ Header IP จริง
+- **`location /`** — คำขอที่เหลือทั้งหมด (หน้าเว็บ, JS, CSS) ส่งไปให้ React SPA Container
+
 ```nginx
 worker_processes auto;
 

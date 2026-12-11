@@ -32,6 +32,8 @@ API ระดับ Production ควร **ปฏิเสธการสตา�
 
 ### 1. ตั้งค่า `apps/task-tracker/backend/package.json` และติดตั้งแพ็กเกจ
 
+`package.json` คือไฟล์ทะเบียนโปรเจกต์ของฝั่ง Backend ที่เก็บรายชื่อไลบรารีและคำสั่งลัด (`scripts`) เช่น `dev` (รันตอนพัฒนาแบบรีโหลดอัตโนมัติ), `build` (แปลง TS เป็น JS), `typecheck` และ `test` โดยเราตั้ง `"type": "module"` เพื่อใช้มาตรฐาน `import/export` (ESM) แบบสมัยใหม่
+
 ```json
 {
   "name": "task-tracker-backend",
@@ -58,6 +60,11 @@ npm install -D typescript tsx @types/node @types/express @types/cors @types/cook
 
 ### 2. ตั้งค่า `tsconfig.json`
 
+`tsconfig.json` คือไฟล์บอกตัวคอมไพล์ TypeScript (`tsc`) ว่าจะแปลงโค้ดใน `src/` ไปไว้ใน `dist/` ด้วยกติกาแบบไหน:
+- `module` / `moduleResolution: "NodeNext"`: ให้ทำงานเข้ากับ Node.js ESM (`"type": "module"`)
+- `strict: true`: บังคับตรวจ Type เข้มงวดเพื่อกันบั๊ก `undefined` ตั้งแต่ก่อนรัน
+- `exclude: ["src/__tests__"]`: ไม่เอาไฟล์เทสต์ไปปนในโฟลเดอร์ `dist/` ตอน build ขึ้น Production
+
 ```json
 {
   "compilerOptions": {
@@ -78,6 +85,8 @@ npm install -D typescript tsx @types/node @types/express @types/cors @types/cook
 ```
 
 ### 3. ตรวจ `.env` แบบ Fail-Fast (`src/config/env.ts`)
+
+`src/config/env.ts` คือ **จุดอ่านค่า `.env` กลางของทั้ง Backend** แทนที่จะเขียน `process.env.XXX` กระจายไปทั่วโค้ด เราเอามาตรวจผ่าน Zod ในไฟล์นี้ที่เดียว หากลืมตั้งค่าหรือใส่ผิดรูปแบบ แอปจะฟ้องชื่อตัวแปรที่ขาดแล้วปิดตัวเองทันที (`process.exit(1)`) และไฟล์อื่นจะได้ตัวแปร `env` ที่มี Type ถูกต้องพร้อมใช้งาน
 
 ```ts
 import { flattenError, z } from 'zod';
@@ -114,6 +123,9 @@ export const env = parsed.data;
 ```
 
 ### 4. Middleware ตรวจ Body และจัดการ Error กลาง
+
+- **`src/middleware/validate.middleware.ts`** — ทำหน้าที่เป็น "ด่านตรวจของ" ก่อนคำขอจะไปถึง Controller โดยใช้ Zod เช็ก `req.body` ถ้าส่งข้อมูลไม่ครบหรือผิดชนิดจะตอบ `400 Bad Request` กลับทันที ทำให้ Controller ไม่ต้องเขียน `if/else` ตรวจข้อมูลซ้ำซาก
+- **`src/middleware/error.middleware.ts`** — ทำหน้าที่เป็น "ตัวรับจบ Error กลาง" ของทั้งแอป หากโค้ดส่วนไหน `throw new HttpError(404, ...)` จะถูกส่งกลับเป็น JSON สวยงาม ส่วน Error แปลก ๆ ที่ไม่ได้คาดคิดจะตอบ `500` โดยไม่ปล่อยข้อมูลระบบภายในหลุดออกไปให้ผู้ใช้
 
 `src/middleware/validate.middleware.ts`:
 
@@ -165,6 +177,8 @@ export function errorMiddleware(
 
 ### 5. สร้าง `/api/health` (`src/routes/health.routes.ts`)
 
+`health.routes.ts` คือ Endpoint สำหรับให้ **Docker Healthcheck และ Render** ยิงเข้ามาเช็กทุก ๆ ไม่กี่วินาทีว่าเซิร์ฟเวอร์ยังทำงานปกติหรือไม่ โดยจะลองยิง `SELECT 1` เช็ก PostgreSQL (ต้องผ่าน ไม่งั้นตอบ `503`) และเช็ก Redis (ถ้าล่มยังตอบ `200` แต่ระบุเป็น `degraded`)
+
 ```ts
 import { Router } from 'express';
 import { prisma } from '../config/prisma.js';
@@ -193,6 +207,10 @@ healthRouter.get('/', async (_req, res) => {
 ```
 
 ### 6. เชื่อมทุกอย่างใน `src/app.ts` และ `src/server.ts`
+
+เราตั้งใจแยกจุดเริ่มต้นของ Backend ออกเป็น 2 ไฟล์:
+- **`src/app.ts`** — ประกอบร่าง Express App (ติดตั้ง Middleware ความปลอดภัย, CORS, Logger, Rate Limit, Routes และ Error Handler) แต่ **ยังไม่เปิดพอร์ต** เพื่อให้ Vitest/Supertest import ไปทดสอบได้ตรง ๆ
+- **`src/server.ts`** — ไฟล์ที่ใช้รันจริง ทำหน้าที่โหลด `.env`, สั่ง `app.listen(env.PORT)` เปิดรับทราฟฟิก และดักสัญญาณ `SIGTERM` เพื่อปิดเซิร์ฟเวอร์อย่างนุ่มนวลตอน Docker/Render รีสตาร์ต
 
 ```ts
 // src/app.ts

@@ -31,6 +31,12 @@ Continuous Integration (CI) เปลี่ยนคำพูดว่า *"ใ�
 
 ### 1. อัปเดต `.github/workflows/ci.yml` ให้ครบทุก Job (เมื่อทำ Phase 4 เสร็จ)
 
+GitHub จะอ่านไฟล์ YAML ทุกไฟล์ในโฟลเดอร์ `.github/workflows/` โดยอัตโนมัติ — ไฟล์ `ci.yml` นี้กำหนด 4 งาน (Jobs) ที่รันทุกครั้งที่ Push หรือเปิด PR เข้า `main`:
+- **`playbook`** — ตรวจ typecheck, test และ build ของเว็บ Playbook
+- **`task-tracker-backend`** — รัน `prisma generate`, `typecheck`, `vitest` และ `build` ของ API (ใช้ค่า env จำลองสำหรับโหมด test)
+- **`task-tracker-frontend`** — รัน `typecheck`, `vitest` และ `vite build` ของฝั่ง React
+- **`docker-build`** — รอให้ทั้ง 2 งานข้างบนผ่านก่อน (`needs:`) แล้วทดลอง build Dockerfile ทั้งคู่บน Linux จริง (`push: false`) เพื่อดักจับปัญหา Docker ก่อน Merge
+
 ```yaml
 name: CI
 

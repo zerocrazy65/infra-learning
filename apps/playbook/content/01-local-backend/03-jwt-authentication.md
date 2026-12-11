@@ -37,6 +37,8 @@ checklist:
 
 ### 1. เขียน Auth Service (`src/services/auth.service.ts`)
 
+ชั้น **Service** คือส่วนที่รวมตรรกะทางธุรกิจล้วน ๆ โดยไม่ยุ่งกับ `req`/`res` ของ Express — ไฟล์นี้รับผิดชอบการแฮชและตรวจรหัสผ่านด้วย `bcrypt`, การสร้างและตรวจลายเซ็น JWT, รวมถึงการคุยกับตาราง `User` ในฐานข้อมูล ทำให้แยกทดสอบและนำกลับมาใช้ซ้ำได้ง่าย
+
 ```ts
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -92,6 +94,8 @@ export async function authenticateUser(email: string, password: string) {
 
 ### 2. เขียน Auth Middleware (`src/middleware/auth.middleware.ts`)
 
+`auth.middleware.ts` ทำหน้าที่เป็น **"ยามหน้าประตู"** สำหรับเส้นทาง API ที่ต้องล็อกอินก่อนใช้งาน โดยจะอ่าน JWT จาก `HttpOnly` Cookie ตรวจสอบว่ายังไม่หมดอายุ ถ้าผ่านจะแนบ `req.user` ไว้ให้ Controller ถัดไปใช้ แต่ถ้าไม่ผ่านจะดีดกลับด้วย `401 Unauthorized` ทันที
+
 ```ts
 import type { NextFunction, Request, Response } from 'express';
 import { env } from '../config/env.js';
@@ -123,6 +127,8 @@ export function requireAuth(
 ```
 
 ### 3. เขียน Auth Controller พร้อมการตั้งค่าคุกกี้ (`src/controllers/auth.controller.ts`)
+
+ชั้น **Controller** ทำหน้าที่เป็นตัวกลางฝั่ง HTTP: รับข้อมูลจาก `req.body`, เรียกฟังก์ชันใน `auth.service.ts`, จากนั้นจัดการสั่ง `res.cookie()` / `res.clearCookie()` ด้วยออปชันความปลอดภัย (`httpOnly`, `secure`, `sameSite`, `domain`) แล้วส่งผลลัพธ์ JSON กลับไปยังเบราว์เซอร์
 
 ```ts
 import type { CookieOptions, Request, Response } from 'express';
@@ -183,6 +189,8 @@ export async function me(req: AuthenticatedRequest, res: Response) {
 ```
 
 ### 4. เส้นทาง Auth พร้อม Rate Limit เข้มข้น (`src/routes/auth.routes.ts`)
+
+ชั้น **Routes** คือแผนที่จับคู่ URL ของระบบสมาชิก (`/register`, `/login`, `/logout`, `/me`) เข้ากับ Middleware และ Controller โดยเราใส่ `authLimiter` (จำกัด 20 ครั้ง/15 นาที) กับ `validateBody` ไว้หน้า `/register` และ `/login` เพื่อกันการยิงเดารหัสผ่าน (Brute-Force)
 
 ```ts
 import { Router } from 'express';

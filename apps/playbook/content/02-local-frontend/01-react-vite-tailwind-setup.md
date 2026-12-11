@@ -35,7 +35,7 @@ npm install react react-dom react-router-dom lucide-react
 npm install -D vite @vitejs/plugin-react typescript @types/react @types/react-dom tailwindcss @tailwindcss/vite vitest jsdom @testing-library/react @testing-library/jest-dom
 ```
 
-ตั้งค่า `vite.config.ts`:
+ตั้งค่า `vite.config.ts` (ไฟล์ตั้งค่าหลักของตัว Build หน้าบ้าน ช่วยเปิดปลั๊กอิน React + Tailwind CSS และตั้งค่า Vitest ให้จำลอง DOM ของเบราว์เซอร์ผ่าน `jsdom` ตอนรันเทสต์):
 
 ```ts
 import { defineConfig } from 'vitest/config';
@@ -52,6 +52,8 @@ export default defineConfig({
 ```
 
 ### 2. สร้าง API Client ที่รองรับ Cookie (`src/lib/api.ts`)
+
+`src/lib/api.ts` คือ **ฟังก์ชันห่อ `fetch()` กลางของทั้ง Frontend** สร้างไว้เพื่อจะได้ไม่ต้องเขียน `VITE_API_URL`, `credentials: 'include'`, header `Content-Type` และโค้ดดัก error ซ้ำในทุกหน้า ถ้าเปลี่ยนโดเมน API ในอนาคตก็แก้ที่เดียวจบ
 
 ```ts
 const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
@@ -88,6 +90,8 @@ export async function apiFetch<T>(
 ```
 
 ### 3. สร้าง `src/context/AuthContext.tsx`
+
+`AuthContext.tsx` คือ **ที่เก็บสถานะการล็อกอินกลาง (Global State)** เพื่อให้ทุกหน้าเรียกใช้ `user`, `loading`, `login()`, `register()`, `logout()` ผ่านฮุก `useAuth()` ได้สะดวก และทันทีที่เปิดแอป `useEffect` จะยิง `GET /api/auth/me` ไปถาม Backend ว่าคุกกี้ที่มีอยู่ยังใช้ได้ไหม
 
 ```tsx
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
@@ -156,6 +160,8 @@ export function useAuth() {
 ```
 
 ### 4. เชื่อม Route และ ProtectedRoute (`src/App.tsx`)
+
+`src/App.tsx` คือจุดรวมเส้นทางหน้าเว็บทั้งหมด (`/login`, `/register`, `/`) โดยมีคอมโพเนนต์ `ProtectedRoute` คอยครอบหน้า Dashboard ไว้ — ถ้ายังเช็ก session ไม่เสร็จจะแสดงข้อความรอ และถ้ายังไม่ได้ล็อกอินจะดีดกลับไปหน้า `/login` อัตโนมัติ
 
 ```tsx
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';

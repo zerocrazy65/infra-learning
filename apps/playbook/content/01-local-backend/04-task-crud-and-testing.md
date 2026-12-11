@@ -29,6 +29,8 @@ checklist:
 
 ### 1. เขียน Task Service (`src/services/task.service.ts`)
 
+`task.service.ts` คือศูนย์รวมคำสั่งอ่าน/สร้าง/แก้/ลบข้อมูล Task ผ่าน Prisma โดยรับ `userId` เป็นพารามิเตอร์ทุกฟังก์ชันเพื่อล็อกสิทธิ์ความเป็นเจ้าของ (กัน IDOR) และแยก Logic การคำนวณหน้า (`skip`, `take`, `totalPages`) ออกจากชั้น HTTP
+
 ```ts
 import type { TaskPriority, TaskStatus } from '@prisma/client';
 import { prisma } from '../config/prisma.js';
@@ -133,6 +135,9 @@ export async function deleteTask(userId: string, taskId: string) {
 
 ### 2. เขียน Task Controller และ Routes (`src/controllers/task.controller.ts` & `src/routes/task.routes.ts`)
 
+- **`task.controller.ts`** — แกะพารามิเตอร์จาก URL (`req.query.page`, `req.query.limit`, `req.params.id`) พร้อมจำกัดเพดาน `limit` ไม่เกิน 50 แล้วส่งต่อให้ `task.service.ts`
+- **`task.routes.ts`** — ประกาศ Schema ตรวจข้อมูลเข้าด้วย Zod และสั่ง `taskRouter.use(requireAuth)` ครั้งเดียวด้านบนเพื่อบังคับว่า **ทุก API ในหมวด Task ต้องล็อกอินก่อนเสมอ**
+
 ```ts
 // src/controllers/task.controller.ts
 import type { Response } from 'express';
@@ -205,6 +210,11 @@ taskRouter.delete('/:id', removeTask);
 ผูก `app.use('/api/tasks', taskRouter)` ใน `src/app.ts`
 
 ### 3. ตั้งค่า Vitest (`vitest.config.ts`) และเขียนไฟล์เทสต์
+
+เราสร้าง 3 ไฟล์เพื่อให้รัน Automated Test ได้ทันทีทั้งในเครื่องและบน GitHub Actions:
+- **`vitest.config.ts`** — ตั้งค่าให้ Vitest รันในสภาพแวดล้อม `node` (สำหรับ Backend)
+- **`src/__tests__/health.test.ts`** — ใช้ `vi.mock` จำลอง Prisma และ Redis เพื่อทดสอบว่า `/api/health` ตอบ `200` พร้อม `redis: 'degraded'` ได้จริงโดยไม่ต้องเปิด DB จริงตอนรัน Unit Test
+- **`src/__tests__/tasks.test.ts`** — ยิงทดสอบผ่าน Supertest เพื่อยืนยันว่าถ้าไม่มี Cookie ระบบจะปฏิเสธด้วย `401` ไม่ให้ข้อมูลหลุด
 
 ```ts
 // apps/task-tracker/backend/vitest.config.ts

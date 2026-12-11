@@ -32,6 +32,8 @@ Database Schema คือกระดูกสันหลังของระ�
 
 ### 1. รัน PostgreSQL 16 ชั่วคราวด้วย Docker
 
+ก่อนจะไปรวมทุกอย่างใน Docker Compose (โมดูล 04) เราเปิดคอนเทนเนอร์ PostgreSQL เดี่ยว ๆ ขึ้นมาใช้งานก่อน จะได้ไม่ต้องลง PostgreSQL ทับเครื่องหลักและลบทิ้งสร้างใหม่ได้ง่าย
+
 ```bash
 docker run -d \
   --name task-tracker-pg \
@@ -43,6 +45,8 @@ docker run -d \
 ```
 
 ### 2. เขียน `apps/task-tracker/backend/prisma/schema.prisma`
+
+`schema.prisma` คือ **พิมพ์เขียวโครงสร้างฐานข้อมูล** ที่ประกาศตาราง (`model`), ตัวเลือกคงที่ (`enum`), ความสัมพันธ์ (`@relation`) และ `@@index` ทั้งหมดของระบบ เพื่อให้ Prisma นำไปสร้างตารางจริงใน PostgreSQL และสร้าง TypeScript Type ให้อัตโนมัติ
 
 ```prisma
 generator client {
@@ -130,6 +134,8 @@ export default defineConfig({
 
 ### 4. สร้างและรัน Migration แรก
 
+ขั้นตอนนี้ทำ 2 อย่างคู่กัน: `prisma migrate dev` จะเทียบ `schema.prisma` แล้วสร้างไฟล์ SQL ไปสร้างตารางจริงในฐานข้อมูล ส่วน `prisma generate` จะสร้างโค้ด `@prisma/client` เพื่อให้ TypeScript รู้จักตาราง `prisma.user`, `prisma.task` และ `prisma.attachment`
+
 ```bash
 cd apps/task-tracker/backend
 cp ../.env.example .env
@@ -140,6 +146,8 @@ npx prisma generate
 ลองเปิดอ่านไฟล์ `prisma/migrations/<timestamp>_init_schema/migration.sql` ทุกครั้งเพื่อให้เห็นคำสั่ง SQL จริงที่ Prisma รันลง PostgreSQL
 
 ### 5. สร้าง Prisma Singleton ด้วย Driver Adapter (`src/config/prisma.ts`)
+
+`src/config/prisma.ts` คือ **ตัวเชื่อมต่อฐานข้อมูลกลางตัวเดียวของทั้งแอป (Singleton)** เหตุผลที่เราเก็บ `prisma` ไว้ใน `globalThis` ตอนพัฒนาคือเวลา `tsx watch` รีโหลดโค้ดบ่อย ๆ จะได้ไม่เผลอสร้าง `PrismaClient` ใหม่ซ้ำ ๆ จน Connection Pool ของ PostgreSQL เต็ม
 
 ```ts
 import { PrismaPg } from '@prisma/adapter-pg';
@@ -163,6 +171,8 @@ if (env.NODE_ENV !== 'production') {
 ```
 
 ### 6. สร้างสคริปต์ข้อมูลตัวอย่าง (`prisma/seed.ts`)
+
+`seed.ts` คือสคริปต์เติมข้อมูลจำลอง (บัญชี `demo@katapat.dev` + งานตัวอย่าง 2 รายการ) เอาไว้ให้เราทดสอบ Login และ API ได้ทันทีโดยไม่ต้องมานั่งสมัครสมาชิกและสร้างข้อมูลเองทุกรอบที่รีเซ็ตฐานข้อมูล
 
 ```ts
 import 'dotenv/config';

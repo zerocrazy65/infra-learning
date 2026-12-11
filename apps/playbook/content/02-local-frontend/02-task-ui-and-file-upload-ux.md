@@ -34,6 +34,8 @@ checklist:
 
 ### 1. สร้าง `src/components/FileUploader.tsx`
 
+`FileUploader.tsx` คือคอมโพเนนต์ปุ่มแนบไฟล์ประจำแต่ละ Task ที่รวมขั้นตอนทั้งหมดไว้ในตัวเดียว: ตรวจชนิด/ขนาดไฟล์เบื้องต้นฝั่งเบราว์เซอร์ → ขอ Presigned `PUT` URL จาก Express → ยิงไฟล์ตรงเข้า MinIO/R2 → แจ้ง Express บันทึกข้อมูลไฟล์ลง DB แล้วรีเฟรชรายการ
+
 ```tsx
 import { useState } from 'react';
 import { apiFetch } from '../lib/api';
@@ -130,7 +132,7 @@ export function FileUploader({ taskId, onUploaded }: Props) {
 
 ### 2. แจ้งเตือน Render Cold Start ใน `DashboardPage.tsx`
 
-จับเวลา 3 วินาทีระหว่างโหลดข้อมูลครั้งแรก:
+เราตั้งเวลาหน่วง 3 วินาทีระหว่างรอโหลดรายการงานครั้งแรก — ถ้าเซิร์ฟเวอร์ตื่นอยู่แล้วข้อมูลจะมาก่อน 3 วินาทีและข้อความนี้จะไม่ขึ้นกวนใจ แต่ถ้า Render Free-Tier กำลังตื่นจากโหมดหลับ ผู้ใช้จะเห็นแบนเนอร์อธิบายชัดเจนแทนที่จะเข้าใจผิดว่าเว็บค้าง:
 
 ```tsx
 const [wakingUp, setWakingUp] = useState(false);
@@ -148,6 +150,8 @@ useEffect(() => {
 เมื่อ `wakingUp` เป็น `true` ให้แสดงแถบแจ้งเตือนนุ่ม ๆ ว่า *"กำลังปลุก Backend บน Render Free-Tier (~30 วินาทีสำหรับการเปิดใช้งานครั้งแรก)..."*
 
 ### 3. เขียนเทสต์คอมโพเนนต์ (`src/__tests__/TaskList.test.tsx`)
+
+`TaskList.test.tsx` คือไฟล์ทดสอบหน้าตาและพฤติกรรมของคอมโพเนนต์ React ใน `jsdom` โดยส่งข้อมูล Task จำลองเข้าไปตรง ๆ เพื่อยืนยันว่าหน้าเว็บแสดงผลถูกต้องโดยไม่ต้องเปิดเบราว์เซอร์หรือรัน Backend จริง (และเอาไปรันบน GitHub Actions CI ได้ทันที)
 
 ```tsx
 import { render, screen } from '@testing-library/react';

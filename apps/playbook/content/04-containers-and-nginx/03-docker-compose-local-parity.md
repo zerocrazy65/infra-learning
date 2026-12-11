@@ -37,6 +37,8 @@ docker rm -f task-tracker-pg task-tracker-redis task-tracker-minio 2>/dev/null |
 
 ### 2. เขียน `apps/task-tracker/docker-compose.yml`
 
+`docker-compose.yml` คือ **ไฟล์แผนผังสั่งเปิดระบบทั้งหมดด้วยคำสั่งเดียว** โดยระบุครบทั้ง 6 เซอร์วิสหลัก + 1 ตัวช่วย (`postgres` ฐานข้อมูล, `redis` แคช, `minio` จำลอง S3, `minio-init` สร้าง bucket อัตโนมัติ, `backend` API, `frontend` เว็บ และ `nginx` ประตูพอร์ต 80) รวมถึงผูก `volumes` เก็บข้อมูลถาวรไว้ท้ายไฟล์
+
 ```yaml
 services:
   postgres:

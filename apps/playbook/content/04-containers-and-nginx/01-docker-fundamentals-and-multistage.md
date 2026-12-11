@@ -31,6 +31,8 @@ Dockerfile แบบพื้นฐานที่ copy ทุกอย่าง
 
 ### 1. สร้าง `.dockerignore` ทั้งใน `backend/` และ `frontend/`
 
+`.dockerignore` ทำงานเหมือน `.gitignore` แต่ใช้ตอนรัน `docker build` เพื่อบอก Docker ว่า **ห้ามส่งไฟล์เหล่านี้เข้า Build Context** (เช่น `node_modules` ของเครื่องเราที่อาจคนละ OS กับ Alpine และไฟล์ `.env` ที่เป็นความลับ) ทำให้ build เร็วขึ้นและไม่เสี่ยงความลับรั่ว
+
 ```text
 # apps/task-tracker/backend/.dockerignore (และ frontend/.dockerignore)
 node_modules
@@ -43,6 +45,8 @@ coverage
 ```
 
 ### 2. Backend Multi-Stage Dockerfile (`apps/task-tracker/backend/Dockerfile`)
+
+`Dockerfile` คือสูตรประกอบ Container Image ของ Backend โดยแบ่งเป็น 2 ขั้นชัดเจน: **Stage 1 (`builder`)** ลงเครื่องมือทั้งหมดเพื่อคอมไพล์ TypeScript เป็น `dist/` แล้วทิ้งเครื่องมือเหล่านั้นไป ส่วน **Stage 2 (`runner`)** เก็บเฉพาะ `dist/` + `dependencies` ที่จำเป็น รันด้วยสิทธิ์ `USER node` พร้อม `HEALTHCHECK`
 
 ```dockerfile
 # Stage 1: Build TypeScript & generate Prisma Client
@@ -87,6 +91,8 @@ CMD ["sh", "-c", "npx prisma migrate deploy && node dist/server.js"]
 > การสั่ง `npx prisma migrate deploy && node dist/server.js` ใน `CMD` ทำให้ทุกครั้งที่ Docker Compose หรือ Render สตาร์ตคอนเทนเนอร์ใหม่ ระบบจะรัน SQL migration ที่ค้างอยู่ให้เรียบร้อยก่อนเปิดรับทราฟฟิก
 
 ### 3. Frontend Multi-Stage Dockerfile (`apps/task-tracker/frontend/Dockerfile`)
+
+ฝั่ง Frontend ไม่ต้องใช้ Node.js ตอนรันจริงเลย — **Stage 1 (`builder`)** ใช้ Node รัน `vite build` ออกมาเป็นไฟล์ Static HTML/CSS/JS ใน `dist/` ส่วน **Stage 2 (`runner`)** นำไฟล์เหล่านั้นไปวางใน `nginx:alpine` ขนาดเล็ก พร้อมตั้งค่า `try_files` ให้กด Refresh หน้า SPA ได้ไม่ติด 404
 
 ```dockerfile
 # Stage 1: Compile React + Vite static bundle
