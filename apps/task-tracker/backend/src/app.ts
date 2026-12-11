@@ -9,6 +9,7 @@ import { env } from "./config/env.js";
 import { healthRouter } from "./routes/health.routes.js";
 import { errorMiddleware } from "./middleware/error.middleware.js";
 import { taskRouter } from "./routes/task.routes.js";
+import { uploadRouter } from "./routes/upload.routes.js";
 
 export const app = express();
 
@@ -29,4 +30,5 @@ app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 200 }));
 app.use("/api/health", healthRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/tasks", taskRouter);
+app.use("/api", uploadRouter);
 app.use(errorMiddleware);

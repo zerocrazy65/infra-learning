@@ -1,6 +1,7 @@
 import type { TaskPriority, TaskStatus } from "@prisma/client";
 import { prisma } from "../config/prisma.js";
 import { HttpError } from "../middleware/error.middleware.js";
+import { deleteStoredObject } from "./storage.service.js";
 
 export interface ListTasksInput {
   userId: string;
@@ -100,6 +101,10 @@ export async function deleteTask(userId: string, taskId: string) {
     include: { attachments: true },
   });
   if (!existing) throw new HttpError(404, "Task not found");
+
+  await Promise.allSettled(
+    existing.attachments.map((a) => deleteStoredObject(a.objectKey)),
+  );
 
   await prisma.task.delete({ where: { id: taskId } });
   return existing;
