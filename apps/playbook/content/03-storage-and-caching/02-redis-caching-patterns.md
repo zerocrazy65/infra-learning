@@ -42,7 +42,7 @@ docker run -d --name task-tracker-redis -p 6379:6379 redis:7-alpine
 ### 2. สร้าง Resilient Redis Client (`src/config/redis.ts`)
 
 ```ts
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
 import { env } from './env.js';
 
 let redis: Redis | null = null;
