@@ -56,8 +56,11 @@ docker run -d \
   -p 9000:9000 -p 9001:9001 \
   -e MINIO_ROOT_USER=minioadmin \
   -e MINIO_ROOT_PASSWORD=minioadmin123 \
-  minio/minio server /data --console-address ":9001"
+  cgr.dev/chainguard/minio:latest server /data --console-address ":9001"
 ```
+
+> [!NOTE]
+> MinIO ถอด official image `minio/minio` ออกจาก Docker Hub แล้ว จึงใช้ `cgr.dev/chainguard/minio:latest` (public ฟรี รองรับทั้ง `arm64` / `amd64`) หรือ community mirror `pgsty/minio:latest` แทนได้ทันทีโดยใช้พอร์ตและ env เดิมทั้งหมด
 
 เปิด `http://localhost:9001` (`minioadmin` / `minioadmin123`) แล้วสร้าง **Private Bucket** ชื่อ `task-attachments`
 

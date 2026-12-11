@@ -196,12 +196,12 @@ export const STACK_VERSIONS: VersionEntry[] = [
     chapterPath: '/chapter/03-storage-and-caching/02-redis-cache-aside',
   },
   {
-    name: 'minio/minio',
+    name: 'cgr.dev/chainguard/minio & pgsty/minio',
     version: 'latest (S3-compatible)',
     category: 'docker',
     modules: ['03', '04'],
     role: 'Local S3 Object Storage พอร์ต 9000 (API) และ 9001 (Web Console)',
-    notes: 'ใช้แทน Cloudflare R2 ในเครื่องโดยสลับผ่าน S3_ENDPOINT และ S3_FORCE_PATH_STYLE=true',
+    notes: 'ใช้แทน minio/minio ที่ถูกถอดออกจาก Docker Hub (สลับกับ Cloudflare R2 ผ่าน S3_ENDPOINT และ S3_FORCE_PATH_STYLE=true)',
     chapterPath: '/chapter/03-storage-and-caching/01-s3-presigned-uploads',
   },
   {

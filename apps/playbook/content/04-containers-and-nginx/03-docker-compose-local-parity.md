@@ -64,7 +64,8 @@ services:
       retries: 10
 
   minio:
-    image: minio/minio:latest
+    # ใช้ pgsty/minio แทน minio/minio ที่ถูกถอดออกจาก Docker Hub (มี mc ในตัวสำหรับ healthcheck)
+    image: pgsty/minio:latest
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-minioadmin}
@@ -81,7 +82,7 @@ services:
       retries: 10
 
   minio-init:
-    image: minio/mc:latest
+    image: pgsty/mc:latest
     depends_on:
       minio:
         condition: service_healthy
