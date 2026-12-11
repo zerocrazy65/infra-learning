@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -11,16 +11,16 @@ import {
   Plus,
   Search,
   X,
-} from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { apiFetch } from '../lib/api';
-import { AppShell } from '../components/layout/AppShell';
-import { Select, type SelectOption } from '../components/ui/Select';
-import { SlideOver } from '../components/ui/SlideOver';
-import { ColdStartBanner } from '../components/ColdStartBanner';
-import { TaskForm } from '../components/TaskForm';
-import { TaskList } from '../components/TaskList';
-import { WORKSPACE_NAV_GROUPS } from '../config/navigation';
+} from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { apiFetch } from "../lib/api";
+import { AppShell } from "../components/layout/AppShell";
+import { Select, type SelectOption } from "../components/ui/Select";
+import { SlideOver } from "../components/ui/SlideOver";
+import { ColdStartBanner } from "../components/ColdStartBanner";
+import { TaskForm } from "../components/TaskForm";
+import { TaskList } from "../components/TaskList";
+import { WORKSPACE_NAV_GROUPS } from "../config/navigation";
 import type {
   Attachment,
   CreateTaskInput,
@@ -28,30 +28,30 @@ import type {
   TaskPriority,
   TaskStatus,
   TasksResponse,
-} from '../types/task';
+} from "../types/task";
 
-type StatusFilter = 'ALL' | TaskStatus;
-type PriorityFilter = 'ALL' | TaskPriority;
-type SortOrder = 'DEFAULT' | 'DUE_ASC' | 'PRIORITY_DESC';
+type StatusFilter = "ALL" | TaskStatus;
+type PriorityFilter = "ALL" | TaskPriority;
+type SortOrder = "DEFAULT" | "DUE_ASC" | "PRIORITY_DESC";
 
 const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
-  { value: 'ALL', label: 'All' },
-  { value: 'TODO', label: 'To Do' },
-  { value: 'IN_PROGRESS', label: 'In Progress' },
-  { value: 'DONE', label: 'Completed' },
+  { value: "ALL", label: "All" },
+  { value: "TODO", label: "To Do" },
+  { value: "IN_PROGRESS", label: "In Progress" },
+  { value: "DONE", label: "Completed" },
 ];
 
 const PRIORITY_OPTIONS: SelectOption<PriorityFilter>[] = [
-  { value: 'ALL', label: 'All priorities' },
-  { value: 'HIGH', label: 'High priority', dotClass: 'bg-rose-500' },
-  { value: 'MEDIUM', label: 'Medium priority', dotClass: 'bg-amber-500' },
-  { value: 'LOW', label: 'Low priority', dotClass: 'bg-slate-400' },
+  { value: "ALL", label: "All priorities" },
+  { value: "HIGH", label: "High priority", dotClass: "bg-rose-500" },
+  { value: "MEDIUM", label: "Medium priority", dotClass: "bg-amber-500" },
+  { value: "LOW", label: "Low priority", dotClass: "bg-slate-400" },
 ];
 
 const SORT_OPTIONS: SelectOption<SortOrder>[] = [
-  { value: 'DEFAULT', label: 'Sort: Default' },
-  { value: 'DUE_ASC', label: 'Sort: Due date' },
-  { value: 'PRIORITY_DESC', label: 'Sort: Priority' },
+  { value: "DEFAULT", label: "Sort: Default" },
+  { value: "DUE_ASC", label: "Sort: Due date" },
+  { value: "PRIORITY_DESC", label: "Sort: Priority" },
 ];
 
 const PRIORITY_RANK: Record<TaskPriority, number> = {
@@ -61,23 +61,23 @@ const PRIORITY_RANK: Record<TaskPriority, number> = {
 };
 
 const NEXT_STATUS: Record<TaskStatus, TaskStatus> = {
-  TODO: 'IN_PROGRESS',
-  IN_PROGRESS: 'DONE',
-  DONE: 'TODO',
+  TODO: "IN_PROGRESS",
+  IN_PROGRESS: "DONE",
+  DONE: "TODO",
 };
 
 function getGreeting(): string {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good Morning';
-  if (hour < 17) return 'Good Afternoon';
-  return 'Good Evening';
+  if (hour < 12) return "Good Morning";
+  if (hour < 17) return "Good Afternoon";
+  return "Good Evening";
 }
 
 function getFormattedToday(): string {
-  return new Date().toLocaleDateString('en-GB', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
+  return new Date().toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
   });
 }
 
@@ -97,12 +97,14 @@ export function DashboardPage() {
       setLoadingTasks(true);
     }
     try {
-      const res = await apiFetch<TasksResponse>('/api/tasks?limit=50');
+      const res = await apiFetch<TasksResponse>("/api/tasks?limit=50");
       setTasks(res.items);
       setError(null);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'Failed to load tasks from server.'
+        err instanceof Error
+          ? err.message
+          : "Failed to load tasks from server.",
       );
     } finally {
       setLoadingTasks(false);
@@ -122,10 +124,10 @@ export function DashboardPage() {
     return () => window.clearTimeout(timer);
   }, [loadingTasks]);
 
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
-  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('ALL');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('DEFAULT');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("ALL");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("DEFAULT");
+  const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = 10;
 
@@ -137,14 +139,16 @@ export function DashboardPage() {
 
   const editingTask = useMemo(
     () =>
-      editingTaskId ? tasks.find((t) => t.id === editingTaskId) ?? null : null,
-    [tasks, editingTaskId]
+      editingTaskId
+        ? (tasks.find((t) => t.id === editingTaskId) ?? null)
+        : null,
+    [tasks, editingTaskId],
   );
 
   // Keyboard shortcut Cmd/Ctrl + K to focus whichever search input is visible
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         const desktopEl = desktopSearchRef.current;
         if (desktopEl && desktopEl.offsetParent !== null) {
@@ -154,14 +158,14 @@ export function DashboardPage() {
         }
       }
     }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   const stats = useMemo(() => {
-    const todo = tasks.filter((t) => t.status === 'TODO').length;
-    const inProgress = tasks.filter((t) => t.status === 'IN_PROGRESS').length;
-    const done = tasks.filter((t) => t.status === 'DONE').length;
+    const todo = tasks.filter((t) => t.status === "TODO").length;
+    const inProgress = tasks.filter((t) => t.status === "IN_PROGRESS").length;
+    const done = tasks.filter((t) => t.status === "DONE").length;
     const attachments = tasks.reduce((sum, t) => sum + t.attachments.length, 0);
     return {
       ALL: tasks.length,
@@ -177,27 +181,27 @@ export function DashboardPage() {
       WORKSPACE_NAV_GROUPS.map((group) => ({
         ...group,
         items: group.items.map((item) =>
-          item.id === 'tasks' ? { ...item, badge: stats.ALL } : item
+          item.id === "tasks" ? { ...item, badge: stats.ALL } : item,
         ),
       })),
-    [stats.ALL]
+    [stats.ALL],
   );
 
   const filteredTasks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const matched = tasks.filter((task) => {
-      if (statusFilter !== 'ALL' && task.status !== statusFilter) return false;
-      if (priorityFilter !== 'ALL' && task.priority !== priorityFilter) {
+      if (statusFilter !== "ALL" && task.status !== statusFilter) return false;
+      if (priorityFilter !== "ALL" && task.priority !== priorityFilter) {
         return false;
       }
       if (q) {
-        const hay = `${task.title} ${task.description ?? ''}`.toLowerCase();
+        const hay = `${task.title} ${task.description ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
-    if (sortOrder === 'DUE_ASC') {
+    if (sortOrder === "DUE_ASC") {
       return [...matched].sort((a, b) => {
         if (!a.dueDate && !b.dueDate) return 0;
         if (!a.dueDate) return 1;
@@ -206,9 +210,9 @@ export function DashboardPage() {
       });
     }
 
-    if (sortOrder === 'PRIORITY_DESC') {
+    if (sortOrder === "PRIORITY_DESC") {
       return [...matched].sort(
-        (a, b) => PRIORITY_RANK[b.priority] - PRIORITY_RANK[a.priority]
+        (a, b) => PRIORITY_RANK[b.priority] - PRIORITY_RANK[a.priority],
       );
     }
 
@@ -219,7 +223,7 @@ export function DashboardPage() {
   const currentPage = Math.min(page, totalPages);
   const visibleTasks = filteredTasks.slice(
     (currentPage - 1) * pageSize,
-    currentPage * pageSize
+    currentPage * pageSize,
   );
 
   function openCreateDrawer() {
@@ -238,7 +242,7 @@ export function DashboardPage() {
   }
 
   function toggleQuickStatusFilter(status: TaskStatus) {
-    setStatusFilter((prev) => (prev === status ? 'ALL' : status));
+    setStatusFilter((prev) => (prev === status ? "ALL" : status));
     setPage(1);
   }
 
@@ -250,25 +254,23 @@ export function DashboardPage() {
         const { task } = await apiFetch<{ task: Task }>(
           `/api/tasks/${editingTask.id}`,
           {
-            method: 'PATCH',
+            method: "PATCH",
             body: JSON.stringify(input),
-          }
+          },
         );
         setTasks((prev) =>
-          prev.map((t) => (t.id === editingTask.id ? task : t))
+          prev.map((t) => (t.id === editingTask.id ? task : t)),
         );
       } else {
-        const { task } = await apiFetch<{ task: Task }>('/api/tasks', {
-          method: 'POST',
+        const { task } = await apiFetch<{ task: Task }>("/api/tasks", {
+          method: "POST",
           body: JSON.stringify(input),
         });
         setTasks((prev) => [task, ...prev]);
       }
       closeDrawer();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Failed to save task.'
-      );
+      setError(err instanceof Error ? err.message : "Failed to save task.");
     } finally {
       setSavingTask(false);
     }
@@ -278,22 +280,22 @@ export function DashboardPage() {
     const nextStatus = NEXT_STATUS[task.status];
     setError(null);
     setTasks((prev) =>
-      prev.map((t) => (t.id === task.id ? { ...t, status: nextStatus } : t))
+      prev.map((t) => (t.id === task.id ? { ...t, status: nextStatus } : t)),
     );
     try {
       const { task: updated } = await apiFetch<{ task: Task }>(
         `/api/tasks/${task.id}`,
         {
-          method: 'PATCH',
+          method: "PATCH",
           body: JSON.stringify({ status: nextStatus }),
-        }
+        },
       );
       setTasks((prev) => prev.map((t) => (t.id === task.id ? updated : t)));
     } catch (err) {
       // Revert optimistic update if the server rejects the change
       setTasks((prev) => prev.map((t) => (t.id === task.id ? task : t)));
       setError(
-        err instanceof Error ? err.message : 'Failed to update task status.'
+        err instanceof Error ? err.message : "Failed to update task status.",
       );
     }
   }
@@ -301,31 +303,46 @@ export function DashboardPage() {
   async function handleDeleteTask(taskId: string) {
     setError(null);
     try {
-      await apiFetch(`/api/tasks/${taskId}`, { method: 'DELETE' });
+      await apiFetch(`/api/tasks/${taskId}`, { method: "DELETE" });
       setTasks((prev) => prev.filter((t) => t.id !== taskId));
     } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete task.");
+    }
+  }
+
+  async function handleDownloadAttachment(attachment: Attachment) {
+    try {
+      const { downloadUrl } = await apiFetch<{ downloadUrl: string }>(
+        `/api/attachments/${attachment.id}/download`,
+      );
+      window.open(downloadUrl, "_blank", "noopener,noreferrer");
+    } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'Failed to delete task.'
+        err instanceof Error
+          ? err.message
+          : "Failed to generate download link.",
       );
     }
   }
 
-  function handleDownloadAttachment(attachment: Attachment) {
-    // TODO (Module 03 — Chapter 03-01): Call GET /api/attachments/${attachment.id}/download and open presigned URL
-    setNotice(
-      `Download preview for "${attachment.fileName}" — connect GET /api/attachments/:id/download in Module 03.`
-    );
-  }
-
-  function handleDeleteAttachment(attachmentId: string, taskId: string) {
-    // TODO (Module 03 — Chapter 03-01): Call DELETE /api/attachments/${attachmentId}
-    setTasks((prev) =>
-      prev.map((t) =>
-        t.id === taskId
-          ? { ...t, attachments: t.attachments.filter((a) => a.id !== attachmentId) }
-          : t
-      )
-    );
+  async function handleDeleteAttachment(attachmentId: string, taskId: string) {
+    try {
+      await apiFetch(`/api/attachments/${attachmentId}`, { method: "DELETE" });
+      setTasks((prev) =>
+        prev.map((t) =>
+          t.id === taskId
+            ? {
+                ...t,
+                attachments: t.attachments.filter((a) => a.id !== attachmentId),
+              }
+            : t,
+        ),
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to delete attachment.",
+      );
+    }
   }
 
   function handlePreviewAttach(taskId: string, file: File) {
@@ -340,11 +357,11 @@ export function DashboardPage() {
       prev.map((t) =>
         t.id === taskId
           ? { ...t, attachments: [...t.attachments, previewAttachment] }
-          : t
-      )
+          : t,
+      ),
     );
     setNotice(
-      `Attached "${file.name}" locally in Preview Mode — wire Presigned URL upload in Module 02-02 to persist to S3/R2.`
+      `Attached "${file.name}" locally in Preview Mode — wire Presigned URL upload in Module 02-02 to persist to S3/R2.`,
     );
   }
 
@@ -353,19 +370,19 @@ export function DashboardPage() {
   }
 
   function handleResetFilters() {
-    setStatusFilter('ALL');
-    setPriorityFilter('ALL');
-    setSortOrder('DEFAULT');
-    setSearchQuery('');
+    setStatusFilter("ALL");
+    setPriorityFilter("ALL");
+    setSortOrder("DEFAULT");
+    setSearchQuery("");
     setPage(1);
   }
 
-  const firstName = (user?.name || 'Developer').split(' ')[0];
+  const firstName = (user?.name || "Developer").split(" ")[0];
   const hasActiveFilter =
-    statusFilter !== 'ALL' ||
-    priorityFilter !== 'ALL' ||
-    sortOrder !== 'DEFAULT' ||
-    searchQuery.trim() !== '';
+    statusFilter !== "ALL" ||
+    priorityFilter !== "ALL" ||
+    sortOrder !== "DEFAULT" ||
+    searchQuery.trim() !== "";
 
   const desktopSearch = (
     <div className="relative w-full max-w-md">
@@ -383,9 +400,9 @@ export function DashboardPage() {
           setPage(1);
         }}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') {
+          if (e.key === "Escape") {
             if (searchQuery) {
-              setSearchQuery('');
+              setSearchQuery("");
               setPage(1);
             } else {
               e.currentTarget.blur();
@@ -400,7 +417,7 @@ export function DashboardPage() {
         <button
           type="button"
           onClick={() => {
-            setSearchQuery('');
+            setSearchQuery("");
             setPage(1);
             desktopSearchRef.current?.focus();
           }}
@@ -452,16 +469,20 @@ export function DashboardPage() {
         >
           <button
             type="button"
-            onClick={() => toggleQuickStatusFilter('TODO')}
-            aria-pressed={statusFilter === 'TODO'}
+            onClick={() => toggleQuickStatusFilter("TODO")}
+            aria-pressed={statusFilter === "TODO"}
             className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-3 text-left transition-colors ${
-              statusFilter === 'TODO'
-                ? 'border-slate-400 ring-1 ring-slate-400/30'
-                : 'border-[var(--color-border)] hover:border-[var(--color-border-strong)]'
+              statusFilter === "TODO"
+                ? "border-slate-400 ring-1 ring-slate-400/30"
+                : "border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
             }`}
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-              <Circle className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+              <Circle
+                className="h-4 w-4"
+                strokeWidth={1.9}
+                aria-hidden="true"
+              />
             </span>
             <span className="min-w-0">
               <span className="block text-lg font-semibold leading-tight tabular-nums text-[var(--color-ink)]">
@@ -475,16 +496,20 @@ export function DashboardPage() {
 
           <button
             type="button"
-            onClick={() => toggleQuickStatusFilter('IN_PROGRESS')}
-            aria-pressed={statusFilter === 'IN_PROGRESS'}
+            onClick={() => toggleQuickStatusFilter("IN_PROGRESS")}
+            aria-pressed={statusFilter === "IN_PROGRESS"}
             className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-3 text-left transition-colors ${
-              statusFilter === 'IN_PROGRESS'
-                ? 'border-[var(--color-accent)] ring-1 ring-blue-500/20'
-                : 'border-[var(--color-border)] hover:border-[var(--color-border-strong)]'
+              statusFilter === "IN_PROGRESS"
+                ? "border-[var(--color-accent)] ring-1 ring-blue-500/20"
+                : "border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
             }`}
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[var(--color-accent)]">
-              <Clock3 className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+              <Clock3
+                className="h-4 w-4"
+                strokeWidth={1.9}
+                aria-hidden="true"
+              />
             </span>
             <span className="min-w-0">
               <span className="block text-lg font-semibold leading-tight tabular-nums text-[var(--color-ink)]">
@@ -498,12 +523,12 @@ export function DashboardPage() {
 
           <button
             type="button"
-            onClick={() => toggleQuickStatusFilter('DONE')}
-            aria-pressed={statusFilter === 'DONE'}
+            onClick={() => toggleQuickStatusFilter("DONE")}
+            aria-pressed={statusFilter === "DONE"}
             className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-3 text-left transition-colors ${
-              statusFilter === 'DONE'
-                ? 'border-emerald-500 ring-1 ring-emerald-500/20'
-                : 'border-[var(--color-border)] hover:border-[var(--color-border-strong)]'
+              statusFilter === "DONE"
+                ? "border-emerald-500 ring-1 ring-emerald-500/20"
+                : "border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
             }`}
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -545,8 +570,8 @@ export function DashboardPage() {
         {isPreviewMode && !previewBannerDismissed && (
           <div className="flex items-start justify-between gap-3 rounded-xl border border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] px-4 py-2.5 text-xs text-blue-950">
             <p className="leading-relaxed">
-              <strong className="font-semibold">UI Preview Mode:</strong>{' '}
-              Changes stay in local memory until Module 02 connects{' '}
+              <strong className="font-semibold">UI Preview Mode:</strong>{" "}
+              Changes stay in local memory until Module 02 connects{" "}
               <code className="font-mono">src/lib/api.ts</code> and your Express
               backend.
             </p>
@@ -636,7 +661,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => {
-                setSearchQuery('');
+                setSearchQuery("");
                 setPage(1);
                 mobileSearchRef.current?.focus();
               }}
@@ -686,8 +711,8 @@ export function DashboardPage() {
                       }}
                       className={`min-h-[28px] whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
                         active
-                          ? 'bg-white text-[var(--color-ink)] shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
-                          : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                          ? "bg-white text-[var(--color-ink)] shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
+                          : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
                       }`}
                     >
                       {tab.label}
@@ -742,12 +767,12 @@ export function DashboardPage() {
             onDeleteAttachment={handleDeleteAttachment}
             onPreviewAttach={isPreviewMode ? handlePreviewAttach : undefined}
             emptyTitle={
-              hasActiveFilter ? 'No matching tasks' : 'No tasks in this view'
+              hasActiveFilter ? "No matching tasks" : "No tasks in this view"
             }
             emptyDescription={
               hasActiveFilter
-                ? 'Try a different keyword or reset the active filters.'
-                : 'Add a task to track your work, set priorities, and attach images or PDFs.'
+                ? "Try a different keyword or reset the active filters."
+                : "Add a task to track your work, set priorities, and attach images or PDFs."
             }
             onCreateFirstTask={!hasActiveFilter ? openCreateDrawer : undefined}
           />
@@ -787,11 +812,11 @@ export function DashboardPage() {
       {/* Create / Edit Task SlideOver */}
       <SlideOver
         open={drawerOpen}
-        title={editingTask ? 'Edit Task' : 'New Task'}
+        title={editingTask ? "Edit Task" : "New Task"}
         description={
           editingTask
-            ? 'Update task details, status, priority, or manage attachments.'
-            : 'Add a task to your workspace. You can attach files right after creating it.'
+            ? "Update task details, status, priority, or manage attachments."
+            : "Add a task to your workspace. You can attach files right after creating it."
         }
         onClose={closeDrawer}
         footer={
@@ -811,17 +836,17 @@ export function DashboardPage() {
             >
               {savingTask
                 ? editingTask
-                  ? 'Saving...'
-                  : 'Creating...'
+                  ? "Saving..."
+                  : "Creating..."
                 : editingTask
-                  ? 'Save changes'
-                  : 'Create task'}
+                  ? "Save changes"
+                  : "Create task"}
             </button>
           </div>
         }
       >
         <TaskForm
-          key={editingTask?.id ?? 'new-task'}
+          key={editingTask?.id ?? "new-task"}
           formId="task-drawer-form"
           initialTask={editingTask}
           onSubmit={handleSaveTask}
