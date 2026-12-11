@@ -7,6 +7,7 @@ import {
   createPresignedUpload,
   deleteStoredObject,
 } from "../services/storage.service.js";
+import { invalidateUserTaskCache } from "../config/redis.js";
 
 export async function presignUpload(req: AuthenticatedRequest, res: Response) {
   const { taskId, fileName, mimeType, sizeBytes } = req.body;
@@ -54,6 +55,8 @@ export async function createAttachment(
     data: { taskId, fileName, mimeType, sizeBytes, objectKey },
   });
 
+  await invalidateUserTaskCache(req.user!.id);
+
   res.status(201).json({ attachment });
 }
 
@@ -95,6 +98,8 @@ export async function deleteAttachment(
 
   await deleteStoredObject(attachment.objectKey);
   await prisma.attachment.delete({ where: { id: attachmentId } });
+
+  await invalidateUserTaskCache(req.user!.id);
 
   res.status(204).send();
 }
