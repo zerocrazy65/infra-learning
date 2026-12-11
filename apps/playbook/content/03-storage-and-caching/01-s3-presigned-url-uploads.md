@@ -162,7 +162,7 @@ export async function deleteStoredObject(objectKey: string) {
 }
 ```
 
-### 4. เชื่อม 4 เส้นทาง Upload & Attachment (`src/routes/upload.routes.ts` & `src/controllers/upload.controller.ts`)
+### 4. เชื่อม 4 เส้นทาง Upload & Attachment (`src/controllers/upload.controller.ts` & `src/routes/upload.routes.ts`)
 
 สร้าง 4 เส้นทางที่ตรวจสิทธิ์เจ้าของงานทุกเส้นหลัง `requireAuth`:
 - `POST /api/uploads/presign` — ตรวจว่า Task เป็นของ `req.user.id` แล้วเรียก `createPresignedUpload()` ส่งกลับ `{ uploadUrl, objectKey }`
@@ -170,7 +170,231 @@ export async function deleteStoredObject(objectKey: string) {
 - `GET /api/attachments/:id/download` — ตรวจ `attachment.task.userId === req.user.id` แล้วส่ง `{ downloadUrl }` (Presigned GET อายุ 60 วิ)
 - `DELETE /api/attachments/:id` — ตรวจสิทธิ์ ลบไฟล์ออกจาก S3 (`deleteStoredObject`) และลบแถวใน Prisma
 
-และอย่าลืมอัปเดต `deleteTask()` ใน `src/services/task.service.ts` ให้เรียก `Promise.allSettled(existing.attachments.map((a) => deleteStoredObject(a.objectKey)))` ก่อนลบ Task ด้วย!
+#### 4.1 สร้าง Controller (`src/controllers/upload.controller.ts`)
+
+```ts
+import type { Response } from 'express';
+import { prisma } from '../config/prisma.js';
+import type { AuthenticatedRequest } from '../middleware/auth.middleware.js';
+import { HttpError } from '../middleware/error.middleware.js';
+import {
+  createPresignedDownload,
+  createPresignedUpload,
+  deleteStoredObject,
+} from '../services/storage.service.js';
+
+export async function presignUpload(req: AuthenticatedRequest, res: Response) {
+  const { taskId, fileName, mimeType, sizeBytes } = req.body;
+
+  const task = await prisma.task.findFirst({
+    where: { id: taskId, userId: req.user!.id },
+    select: { id: true },
+  });
+  if (!task) {
+    throw new HttpError(404, 'Task not found');
+  }
+
+  const data = await createPresignedUpload({
+    userId: req.user!.id,
+    taskId,
+    fileName,
+    mimeType,
+    sizeBytes,
+  });
+
+  res.status(200).json(data);
+}
+
+export async function createAttachment(
+  req: AuthenticatedRequest,
+  res: Response
+) {
+  const taskId = req.params.id as string;
+  const { fileName, mimeType, sizeBytes, objectKey } = req.body;
+
+  const task = await prisma.task.findFirst({
+    where: { id: taskId, userId: req.user!.id },
+    select: { id: true },
+  });
+  if (!task) {
+    throw new HttpError(404, 'Task not found');
+  }
+
+  const expectedPrefix = `users/${req.user!.id}/tasks/${taskId}/`;
+  if (!objectKey.startsWith(expectedPrefix)) {
+    throw new HttpError(400, 'Invalid object key prefix');
+  }
+
+  const attachment = await prisma.attachment.create({
+    data: { taskId, fileName, mimeType, sizeBytes, objectKey },
+  });
+
+  res.status(201).json({ attachment });
+}
+
+export async function getAttachmentDownloadUrl(
+  req: AuthenticatedRequest,
+  res: Response
+) {
+  const attachmentId = req.params.id as string;
+  const attachment = await prisma.attachment.findUnique({
+    where: { id: attachmentId },
+    include: { task: { select: { userId: true } } },
+  });
+
+  if (!attachment || attachment.task.userId !== req.user!.id) {
+    throw new HttpError(404, 'Attachment not found');
+  }
+
+  const downloadUrl = await createPresignedDownload(
+    attachment.objectKey,
+    attachment.fileName
+  );
+
+  res.status(200).json({ downloadUrl });
+}
+
+export async function deleteAttachment(
+  req: AuthenticatedRequest,
+  res: Response
+) {
+  const attachmentId = req.params.id as string;
+  const attachment = await prisma.attachment.findUnique({
+    where: { id: attachmentId },
+    include: { task: { select: { userId: true } } },
+  });
+
+  if (!attachment || attachment.task.userId !== req.user!.id) {
+    throw new HttpError(404, 'Attachment not found');
+  }
+
+  await deleteStoredObject(attachment.objectKey);
+  await prisma.attachment.delete({ where: { id: attachmentId } });
+
+  res.status(204).send();
+}
+```
+
+#### 4.2 สร้าง Router (`src/routes/upload.routes.ts`) และเชื่อมใน `src/app.ts`
+
+```ts
+import { Router } from 'express';
+import { z } from 'zod';
+import {
+  createAttachment,
+  deleteAttachment,
+  getAttachmentDownloadUrl,
+  presignUpload,
+} from '../controllers/upload.controller.js';
+import { requireAuth } from '../middleware/auth.middleware.js';
+import { validateBody } from '../middleware/validate.middleware.js';
+import { MAX_FILE_SIZE_BYTES } from '../services/storage.service.js';
+
+const presignSchema = z.object({
+  taskId: z.string().min(1),
+  fileName: z.string().min(1).max(255),
+  mimeType: z.string().min(1),
+  sizeBytes: z.number().int().positive().max(MAX_FILE_SIZE_BYTES),
+});
+
+const createAttachmentSchema = z.object({
+  fileName: z.string().min(1).max(255),
+  mimeType: z.string().min(1),
+  sizeBytes: z.number().int().positive().max(MAX_FILE_SIZE_BYTES),
+  objectKey: z.string().min(1),
+});
+
+export const uploadRouter = Router();
+
+uploadRouter.post(
+  '/uploads/presign',
+  requireAuth,
+  validateBody(presignSchema),
+  presignUpload
+);
+uploadRouter.post(
+  '/tasks/:id/attachments',
+  requireAuth,
+  validateBody(createAttachmentSchema),
+  createAttachment
+);
+uploadRouter.get(
+  '/attachments/:id/download',
+  requireAuth,
+  getAttachmentDownloadUrl
+);
+uploadRouter.delete('/attachments/:id', requireAuth, deleteAttachment);
+```
+
+จากนั้น mount `uploadRouter` ใน `src/app.ts` (ก่อน `app.use(errorMiddleware)`):
+
+```ts
+import { uploadRouter } from './routes/upload.routes.js';
+// ...
+app.use('/api', uploadRouter);
+```
+
+#### 4.3 ลบไฟล์ใน S3 อัตโนมัติเมื่อลบ Task (`src/services/task.service.ts`)
+
+อัปเดต `deleteTask()` ใน `src/services/task.service.ts` ให้ลบไฟล์ทั้งหมดของ Task ออกจาก S3/R2 ก่อนลบแถวในฐานข้อมูล:
+
+```ts
+import { deleteStoredObject } from './storage.service.js';
+
+export async function deleteTask(userId: string, taskId: string) {
+  const existing = await prisma.task.findFirst({
+    where: { id: taskId, userId },
+    include: { attachments: true },
+  });
+  if (!existing) throw new HttpError(404, 'Task not found');
+
+  await Promise.allSettled(
+    existing.attachments.map((a) => deleteStoredObject(a.objectKey))
+  );
+
+  await prisma.task.delete({ where: { id: taskId } });
+  return existing;
+}
+```
+
+#### 4.4 เชื่อมปุ่มดาวน์โหลดและลบไฟล์แนบใน Frontend (`apps/task-tracker/frontend/src/pages/DashboardPage.tsx`)
+
+แทนที่ `TODO (Module 03 — Chapter 03-01)` ทั้ง 2 ฟังก์ชันใน `DashboardPage.tsx` ให้เรียก Backend จริง:
+
+```tsx
+async function handleDownloadAttachment(attachment: Attachment) {
+  try {
+    const { downloadUrl } = await apiFetch<{ downloadUrl: string }>(
+      `/api/attachments/${attachment.id}/download`
+    );
+    window.open(downloadUrl, '_blank', 'noopener,noreferrer');
+  } catch (err) {
+    setError(
+      err instanceof Error ? err.message : 'Failed to generate download link.'
+    );
+  }
+}
+
+async function handleDeleteAttachment(attachmentId: string, taskId: string) {
+  try {
+    await apiFetch(`/api/attachments/${attachmentId}`, { method: 'DELETE' });
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === taskId
+          ? {
+              ...t,
+              attachments: t.attachments.filter((a) => a.id !== attachmentId),
+            }
+          : t
+      )
+    );
+  } catch (err) {
+    setError(
+      err instanceof Error ? err.message : 'Failed to delete attachment.'
+    );
+  }
+}
+```
 
 ## จุดตรวจสอบก่อนไปต่อ
 

@@ -106,13 +106,31 @@ export async function invalidateUserTaskCache(userId: string) {
 }
 ```
 
-### 3. ผูก Cache-Aside เข้ากับ `task.controller.ts`
+### 3. ผูก Cache-Aside เข้ากับ `src/controllers/task.controller.ts`
+
+อัปเดต `task.controller.ts` ให้ใช้ `cacheGet` / `cacheSet` ใน `getTasks` และเรียก `invalidateUserTaskCache` ทุกครั้งที่มีการเขียน/ลบข้อมูล:
 
 ```ts
 import crypto from 'node:crypto';
-import { cacheGet, cacheSet, invalidateUserTaskCache } from '../config/redis.js';
+import type { Response } from 'express';
+import type { TaskStatus } from '@prisma/client';
+import {
+  cacheGet,
+  cacheSet,
+  invalidateUserTaskCache,
+} from '../config/redis.js';
+import type { AuthenticatedRequest } from '../middleware/auth.middleware.js';
+import {
+  createTask,
+  deleteTask,
+  listTasks,
+  updateTask,
+} from '../services/task.service.js';
 
-function taskCacheKey(userId: string, query: { status?: string; page: number; limit: number }) {
+function taskCacheKey(
+  userId: string,
+  query: { status?: string; page: number; limit: number }
+) {
   const hash = crypto
     .createHash('sha1')
     .update(JSON.stringify(query))
@@ -120,15 +138,60 @@ function taskCacheKey(userId: string, query: { status?: string; page: number; li
     .slice(0, 12);
   return `tasks:${userId}:${hash}`;
 }
+
+export async function getTasks(req: AuthenticatedRequest, res: Response) {
+  const status = req.query.status as TaskStatus | undefined;
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10));
+
+  const key = taskCacheKey(req.user!.id, { status, page, limit });
+  const cached = await cacheGet(key);
+  if (cached) {
+    res.setHeader('X-Cache', 'HIT');
+    res.status(200).json(cached);
+    return;
+  }
+
+  const data = await listTasks({ userId: req.user!.id, status, page, limit });
+  await cacheSet(key, data, 60);
+  res.setHeader('X-Cache', 'MISS');
+  res.status(200).json(data);
+}
+
+export async function postTask(req: AuthenticatedRequest, res: Response) {
+  const task = await createTask(req.user!.id, req.body);
+  await invalidateUserTaskCache(req.user!.id);
+  res.status(201).json({ task });
+}
+
+export async function patchTask(req: AuthenticatedRequest, res: Response) {
+  const task = await updateTask(
+    req.user!.id,
+    req.params.id as string,
+    req.body
+  );
+  await invalidateUserTaskCache(req.user!.id);
+  res.status(200).json({ task });
+}
+
+export async function removeTask(req: AuthenticatedRequest, res: Response) {
+  await deleteTask(req.user!.id, req.params.id as string);
+  await invalidateUserTaskCache(req.user!.id);
+  res.status(204).send();
+}
 ```
 
-ใน `getTasks`:
-1. สร้าง `key = taskCacheKey(req.user!.id, { status, page, limit })`
-2. ตรวจ `const cached = await cacheGet(key)` ถ้าเจอให้ใส่ `res.setHeader('X-Cache', 'HIT')` แล้วส่งกลับทันที
-3. ถ้าไม่เจอให้เรียก `listTasks(...)`, เก็บลงแคช `await cacheSet(key, data, 60)`, ใส่ `res.setHeader('X-Cache', 'MISS')` แล้วส่งกลับ
+และใน `src/controllers/upload.controller.ts` ให้ import `invalidateUserTaskCache` แล้วเรียกทันทีหลังบันทึกหรือลบไฟล์แนบ (เพื่อให้รายการไฟล์แนบใน `GET /api/tasks` อัปเดตทันทีไม่ติดแคชเก่า):
 
-ใน `postTask`, `patchTask`, `removeTask` รวมถึงตอนเพิ่ม/ลบไฟล์แนบ:
-- เรียก `await invalidateUserTaskCache(req.user!.id)` ทันทีหลังอัปเดตฐานข้อมูลสำเร็จ
+```ts
+import { invalidateUserTaskCache } from '../config/redis.js';
+
+// ใน createAttachment หลัง prisma.attachment.create(...)
+await invalidateUserTaskCache(req.user!.id);
+
+// ใน deleteAttachment หลัง prisma.attachment.delete(...)
+await invalidateUserTaskCache(req.user!.id);
+```
 
 ## จุดตรวจสอบก่อนไปต่อ
 

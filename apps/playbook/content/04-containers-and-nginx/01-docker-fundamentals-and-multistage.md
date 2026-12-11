@@ -150,7 +150,7 @@ docker run --rm --entrypoint id task-tracker-backend
 ## ปัญหาที่พบบ่อยและวิธีแก้
 
 > [!PITFALL]
-> **Prisma พังบน Alpine ด้วย error หา `libssl.so` ไม่เจอ:** `node:22-alpine` ไม่มี OpenSSL ติดมาให้ ต้องใส่ `RUN apk add --no-cache openssl` ใน runner stage เสมอ
+> **Prisma พังบน Alpine ด้วย error หา `libssl.so` ไม่เจอ:** `node:24-alpine` ไม่มี OpenSSL ติดมาให้ ต้องใส่ `RUN apk add --no-cache openssl` ใน runner stage เสมอ
 
 > [!WARNING]
 > **ไม่พบ `prisma` CLI ตอนรัน `prisma migrate deploy` ใน Production:** ตรวจให้แน่ใจว่าใส่ `"prisma"` ไว้ใน `"dependencies"` ของ `backend/package.json` แล้ว (ไม่ใช่แค่ `devDependencies`) เพื่อให้ `npm ci --omit=dev` ยังเก็บ CLI ไว้ใช้งานได้

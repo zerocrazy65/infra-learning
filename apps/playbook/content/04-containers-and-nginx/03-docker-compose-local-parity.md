@@ -25,7 +25,7 @@ checklist:
 - **Container DNS (Bridge Network):** ภายในคอนเทนเนอร์ `backend` คำว่า `localhost` หมายถึง *ตัวคอนเทนเนอร์ backend เอง* ไม่ใช่เครื่อง Mac และไม่ใช่ Postgres! ต้องเรียกหากันด้วยชื่อเซอร์วิส: `postgres:5432`, `redis:6379`, `minio:9000`
 - **Named Volumes (`pg_data`, `minio_data`):** เก็บข้อมูลฐานข้อมูลและไฟล์แนบให้รอดแม้สั่ง `docker compose down` หรือ rebuild คอนเทนเนอร์ จะถูกล้างเฉพาะเมื่อสั่ง `docker compose down -v`
 - **`depends_on` + `condition: service_healthy`:** ถ้าใช้ `depends_on` เฉย ๆ Docker จะรอแค่โปรเซสสตาร์ต ทำให้ Backend ล่มระหว่างที่ Postgres ยังเตรียมตารางไม่เสร็จ การผูก `service_healthy` ทำให้ Backend รอจน `pg_isready` ผ่านจริงก่อน
-- **Init Container (`minio-init`):** ใช้ `minio/mc` สร้าง bucket `task-attachments` ให้อัตโนมัติตอนบูตครั้งแรก ไม่ต้องมานั่งคลิกสร้างเอง
+- **Init Container (`minio-init`):** ใช้ `pgsty/mc` สร้าง bucket `task-attachments` ให้อัตโนมัติตอนบูตครั้งแรก ไม่ต้องมานั่งคลิกสร้างเอง
 
 ## ขั้นตอนการลงมือสร้าง
 
