@@ -131,7 +131,6 @@ export function DashboardPage() {
   const [page, setPage] = useState(1);
   const pageSize = 10;
 
-  // SlideOver state for Create / Edit task
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -387,7 +386,7 @@ export function DashboardPage() {
   const desktopSearch = (
     <div className="relative w-full max-w-md">
       <Search
-        className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-ink-muted)]"
+        className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-(--color-ink-muted)"
         strokeWidth={1.75}
         aria-hidden="true"
       />
@@ -411,7 +410,7 @@ export function DashboardPage() {
         }}
         placeholder="Search tasks or notes..."
         aria-label="Search tasks"
-        className="h-9 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-canvas)] py-1.5 pl-10 pr-12 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]/80 transition-colors focus:border-[var(--color-accent)] focus:bg-white focus:outline-none"
+        className="h-9 w-full rounded-xl border border-(--color-border) bg-(--color-canvas) py-1.5 pl-10 pr-12 text-sm text-(--color-ink) placeholder:text-(--color-ink-muted)/80 transition-colors focus:border-(--color-accent) focus:bg-white focus:outline-none"
       />
       {searchQuery ? (
         <button
@@ -422,12 +421,12 @@ export function DashboardPage() {
             desktopSearchRef.current?.focus();
           }}
           aria-label="Clear search"
-          className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-[var(--color-ink-muted)] transition-colors hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-ink)]"
+          className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-(--color-ink-muted) transition-colors hover:bg-(--color-surface-subtle) hover:text-(--color-ink)"
         >
           <X className="h-3.5 w-3.5" strokeWidth={1.75} />
         </button>
       ) : (
-        <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-[var(--color-border)] bg-white px-1.5 py-0.5 text-[11px] font-medium text-[var(--color-ink-muted)]">
+        <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-(--color-border) bg-white px-1.5 py-0.5 text-[11px] font-medium text-(--color-ink-muted)">
           ⌘K
         </kbd>
       )}
@@ -438,7 +437,7 @@ export function DashboardPage() {
     <button
       type="button"
       onClick={openCreateDrawer}
-      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[var(--color-accent)] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--color-accent-hover)] lg:px-4 lg:text-sm"
+      className="inline-flex min-h-9.5 items-center gap-1.5 rounded-xl bg-(--color-accent) px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-(--color-accent-hover) lg:px-4 lg:text-sm"
     >
       <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
       <span>New Task</span>
@@ -452,17 +451,15 @@ export function DashboardPage() {
       topBarAction={primaryAction}
     >
       <div className="space-y-6">
-        {/* Greeting + Date */}
         <div>
-          <p className="text-xs font-medium text-[var(--color-ink-muted)]">
+          <p className="text-xs font-medium text-(--color-ink-muted)">
             {getFormattedToday()}
           </p>
-          <h1 className="mt-1 text-2xl font-semibold text-[var(--color-ink)] sm:text-[28px]">
+          <h1 className="mt-1 text-2xl font-semibold text-(--color-ink) sm:text-[28px]">
             {getGreeting()}, {firstName}
           </h1>
         </div>
 
-        {/* Interactive Summary Strip (ordered by workflow: To Do -> In Progress -> Completed -> Files) */}
         <div
           className="grid grid-cols-2 gap-3 sm:grid-cols-4"
           aria-label="Task summary"
@@ -474,7 +471,7 @@ export function DashboardPage() {
             className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-3 text-left transition-colors ${
               statusFilter === "TODO"
                 ? "border-slate-400 ring-1 ring-slate-400/30"
-                : "border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
+                : "border-(--color-border) hover:border-(--color-border-strong)"
             }`}
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
@@ -485,10 +482,10 @@ export function DashboardPage() {
               />
             </span>
             <span className="min-w-0">
-              <span className="block text-lg font-semibold leading-tight tabular-nums text-[var(--color-ink)]">
+              <span className="block text-lg font-semibold leading-tight tabular-nums text-(--color-ink)">
                 {stats.TODO}
               </span>
-              <span className="block text-xs text-[var(--color-ink-muted)]">
+              <span className="block text-xs text-(--color-ink-muted)">
                 To Do
               </span>
             </span>
@@ -500,11 +497,11 @@ export function DashboardPage() {
             aria-pressed={statusFilter === "IN_PROGRESS"}
             className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-3 text-left transition-colors ${
               statusFilter === "IN_PROGRESS"
-                ? "border-[var(--color-accent)] ring-1 ring-blue-500/20"
-                : "border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
+                ? "border-(--color-accent) ring-1 ring-blue-500/20"
+                : "border-(--color-border) hover:border-(--color-border-strong)"
             }`}
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[var(--color-accent)]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-(--color-accent)">
               <Clock3
                 className="h-4 w-4"
                 strokeWidth={1.9}
@@ -512,10 +509,10 @@ export function DashboardPage() {
               />
             </span>
             <span className="min-w-0">
-              <span className="block text-lg font-semibold leading-tight tabular-nums text-[var(--color-ink)]">
+              <span className="block text-lg font-semibold leading-tight tabular-nums text-(--color-ink)">
                 {stats.IN_PROGRESS}
               </span>
-              <span className="block text-xs text-[var(--color-ink-muted)]">
+              <span className="block text-xs text-(--color-ink-muted)">
                 In Progress
               </span>
             </span>
@@ -528,7 +525,7 @@ export function DashboardPage() {
             className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-3 text-left transition-colors ${
               statusFilter === "DONE"
                 ? "border-emerald-500 ring-1 ring-emerald-500/20"
-                : "border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
+                : "border-(--color-border) hover:border-(--color-border-strong)"
             }`}
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -539,17 +536,17 @@ export function DashboardPage() {
               />
             </span>
             <span className="min-w-0">
-              <span className="block text-lg font-semibold leading-tight tabular-nums text-[var(--color-ink)]">
+              <span className="block text-lg font-semibold leading-tight tabular-nums text-(--color-ink)">
                 {stats.DONE}
               </span>
-              <span className="block text-xs text-[var(--color-ink-muted)]">
+              <span className="block text-xs text-(--color-ink-muted)">
                 Completed
               </span>
             </span>
           </button>
 
-          <div className="flex items-center gap-3 rounded-2xl border border-[var(--color-border)] bg-white px-4 py-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--color-surface-subtle)] text-[var(--color-ink-secondary)]">
+          <div className="flex items-center gap-3 rounded-2xl border border-(--color-border) bg-white px-4 py-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-(--color-surface-subtle) text-(--color-ink-secondary)">
               <Paperclip
                 className="h-4 w-4"
                 strokeWidth={1.75}
@@ -557,10 +554,10 @@ export function DashboardPage() {
               />
             </span>
             <span className="min-w-0">
-              <span className="block text-lg font-semibold leading-tight tabular-nums text-[var(--color-ink)]">
+              <span className="block text-lg font-semibold leading-tight tabular-nums text-(--color-ink)">
                 {stats.attachments}
               </span>
-              <span className="block text-xs text-[var(--color-ink-muted)]">
+              <span className="block text-xs text-(--color-ink-muted)">
                 Files
               </span>
             </span>
@@ -568,7 +565,7 @@ export function DashboardPage() {
         </div>
 
         {isPreviewMode && !previewBannerDismissed && (
-          <div className="flex items-start justify-between gap-3 rounded-xl border border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] px-4 py-2.5 text-xs text-blue-950">
+          <div className="flex items-start justify-between gap-3 rounded-xl border border-(--color-accent-border) bg-(--color-accent-soft) px-4 py-2.5 text-xs text-blue-950">
             <p className="leading-relaxed">
               <strong className="font-semibold">UI Preview Mode:</strong>{" "}
               Changes stay in local memory until Module 02 connects{" "}
@@ -624,24 +621,23 @@ export function DashboardPage() {
         {notice && (
           <div
             role="status"
-            className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-white px-4 py-2.5 text-xs text-[var(--color-ink-secondary)]"
+            className="flex items-center justify-between gap-3 rounded-xl border border-(--color-border) bg-white px-4 py-2.5 text-xs text-(--color-ink-secondary)"
           >
             <span>{notice}</span>
             <button
               type="button"
               onClick={() => setNotice(null)}
               aria-label="Dismiss message"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--color-ink-muted)] transition-colors hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-ink)]"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-(--color-ink-muted) transition-colors hover:bg-(--color-surface-subtle) hover:text-(--color-ink)"
             >
               <X className="h-3.5 w-3.5" strokeWidth={1.75} />
             </button>
           </div>
         )}
 
-        {/* Mobile search */}
         <div className="relative lg:hidden">
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-ink-muted)]"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-(--color-ink-muted)"
             strokeWidth={1.75}
             aria-hidden="true"
           />
@@ -655,7 +651,7 @@ export function DashboardPage() {
             }}
             placeholder="Search tasks or notes..."
             aria-label="Search tasks on mobile"
-            className="min-h-[42px] w-full rounded-xl border border-[var(--color-border)] bg-white py-2 pl-10 pr-10 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]/80 transition-colors focus:border-[var(--color-accent)] focus:outline-none"
+            className="min-h-10.5 w-full rounded-xl border border-(--color-border) bg-white py-2 pl-10 pr-10 text-sm text-(--color-ink) placeholder:text-(--color-ink-muted)/80 transition-colors focus:border-(--color-accent) focus:outline-none"
           />
           {searchQuery && (
             <button
@@ -666,34 +662,32 @@ export function DashboardPage() {
                 mobileSearchRef.current?.focus();
               }}
               aria-label="Clear mobile search"
-              className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-ink)]"
+              className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-(--color-ink-muted) hover:bg-(--color-surface-subtle) hover:text-(--color-ink)"
             >
               <X className="h-4 w-4" strokeWidth={1.75} />
             </button>
           )}
         </div>
 
-        {/* Main My Tasks Card with built-in Status, Priority & Sort controls */}
-        <section className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white">
+        <section className="overflow-hidden rounded-2xl border border-(--color-border) bg-white">
           <div className="flex flex-col gap-3 px-4 py-3.5 md:px-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-2.5">
               <ListChecks
-                className="h-4 w-4 text-[var(--color-ink-muted)]"
+                className="h-4 w-4 text-(--color-ink-muted)"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <h2 className="text-sm font-semibold text-[var(--color-ink)]">
+              <h2 className="text-sm font-semibold text-(--color-ink)">
                 My Tasks
               </h2>
-              <span className="rounded-full bg-[var(--color-surface-subtle)] px-2 py-0.5 font-mono text-xs tabular-nums text-[var(--color-ink-secondary)]">
+              <span className="rounded-full bg-(--color-surface-subtle) px-2 py-0.5 font-mono text-xs tabular-nums text-(--color-ink-secondary)">
                 {filteredTasks.length}
               </span>
             </div>
 
-            {/* In-card filter controls */}
             <div className="flex flex-wrap items-center gap-2">
               <div
-                className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-[var(--color-surface-subtle)] p-1"
+                className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-(--color-surface-subtle) p-1"
                 role="tablist"
                 aria-label="Filter by status"
               >
@@ -709,10 +703,10 @@ export function DashboardPage() {
                         setStatusFilter(tab.value);
                         setPage(1);
                       }}
-                      className={`min-h-[28px] whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
+                      className={`min-h-7 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
                         active
-                          ? "bg-white text-[var(--color-ink)] shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
-                          : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                          ? "bg-white text-(--color-ink) shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
+                          : "text-(--color-ink-muted) hover:text-(--color-ink)"
                       }`}
                     >
                       {tab.label}
@@ -729,7 +723,7 @@ export function DashboardPage() {
                   setPage(1);
                 }}
                 options={PRIORITY_OPTIONS}
-                className="min-w-[138px]"
+                className="min-w-34.5"
               />
 
               <Select
@@ -740,14 +734,14 @@ export function DashboardPage() {
                   setPage(1);
                 }}
                 options={SORT_OPTIONS}
-                className="min-w-[132px]"
+                className="min-w-33"
               />
 
               {hasActiveFilter && (
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="inline-flex min-h-[36px] items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-medium text-[var(--color-ink-secondary)] transition-colors hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-ink)]"
+                  className="inline-flex min-h-9 items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-medium text-(--color-ink-secondary) transition-colors hover:bg-(--color-surface-subtle) hover:text-(--color-ink)"
                 >
                   <X className="h-3.5 w-3.5" strokeWidth={1.75} />
                   <span>Reset</span>
@@ -778,29 +772,28 @@ export function DashboardPage() {
           />
         </section>
 
-        {/* Pagination bar */}
         {totalPages > 1 && (
           <nav
             aria-label="Task pagination"
-            className="flex items-center justify-between rounded-xl border border-[var(--color-border)] bg-white px-4 py-2.5"
+            className="flex items-center justify-between rounded-xl border border-(--color-border) bg-white px-4 py-2.5"
           >
             <button
               type="button"
               disabled={currentPage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex min-h-[38px] items-center gap-1 rounded-lg px-3 text-xs font-medium text-[var(--color-ink-secondary)] transition-colors hover:bg-[var(--color-surface-subtle)] disabled:opacity-40"
+              className="inline-flex min-h-9.5 items-center gap-1 rounded-lg px-3 text-xs font-medium text-(--color-ink-secondary) transition-colors hover:bg-(--color-surface-subtle) disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
               <span>Previous</span>
             </button>
-            <span className="font-mono text-xs tabular-nums text-[var(--color-ink-muted)]">
+            <span className="font-mono text-xs tabular-nums text-(--color-ink-muted)">
               Page {currentPage} of {totalPages}
             </span>
             <button
               type="button"
               disabled={currentPage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex min-h-[38px] items-center gap-1 rounded-lg px-3 text-xs font-medium text-[var(--color-ink-secondary)] transition-colors hover:bg-[var(--color-surface-subtle)] disabled:opacity-40"
+              className="inline-flex min-h-9.5 items-center gap-1 rounded-lg px-3 text-xs font-medium text-(--color-ink-secondary) transition-colors hover:bg-(--color-surface-subtle) disabled:opacity-40"
             >
               <span>Next</span>
               <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
@@ -809,7 +802,6 @@ export function DashboardPage() {
         )}
       </div>
 
-      {/* Create / Edit Task SlideOver */}
       <SlideOver
         open={drawerOpen}
         title={editingTask ? "Edit Task" : "New Task"}
@@ -824,7 +816,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={closeDrawer}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-[var(--color-border)] bg-white px-4 py-2 text-sm font-medium text-[var(--color-ink-secondary)] transition-colors hover:bg-[var(--color-surface-subtle)]"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-(--color-border) bg-white px-4 py-2 text-sm font-medium text-(--color-ink-secondary) transition-colors hover:bg-(--color-surface-subtle)"
             >
               Cancel
             </button>
@@ -832,7 +824,7 @@ export function DashboardPage() {
               type="submit"
               form="task-drawer-form"
               disabled={savingTask}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[var(--color-accent)] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl bg-(--color-accent) px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-(--color-accent-hover) disabled:opacity-60"
             >
               {savingTask
                 ? editingTask

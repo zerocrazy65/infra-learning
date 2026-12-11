@@ -1,12 +1,12 @@
-import { useState, type ChangeEvent } from 'react';
-import { AlertCircle, Loader2, Paperclip } from 'lucide-react';
-import { apiFetch } from '../lib/api';
+import { useState, type ChangeEvent } from "react";
+import { AlertCircle, Loader2, Paperclip } from "lucide-react";
+import { apiFetch } from "../lib/api";
 
 export const ALLOWED_MIME_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'application/pdf',
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "application/pdf",
 ] as const;
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -14,7 +14,6 @@ export const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 interface FileUploaderProps {
   taskId: string;
   onUploaded: () => void;
-  /** Optional local preview handler when running in preview mode or tests */
   onPreviewAttach?: (taskId: string, file: File) => void;
   disabled?: boolean;
 }
@@ -35,17 +34,17 @@ export function FileUploader({
 
     if (
       !ALLOWED_MIME_TYPES.includes(
-        file.type as (typeof ALLOWED_MIME_TYPES)[number]
+        file.type as (typeof ALLOWED_MIME_TYPES)[number],
       )
     ) {
-      setError('Only JPEG, PNG, WebP, and PDF files are supported.');
-      e.target.value = '';
+      setError("Only JPEG, PNG, WebP, and PDF files are supported.");
+      e.target.value = "";
       return;
     }
 
     if (file.size > MAX_FILE_BYTES) {
-      setError('File size must be 5 MB or smaller.');
-      e.target.value = '';
+      setError("File size must be 5 MB or smaller.");
+      e.target.value = "";
       return;
     }
 
@@ -61,8 +60,8 @@ export function FileUploader({
       const { uploadUrl, objectKey } = await apiFetch<{
         uploadUrl: string;
         objectKey: string;
-      }>('/api/uploads/presign', {
-        method: 'POST',
+      }>("/api/uploads/presign", {
+        method: "POST",
         body: JSON.stringify({
           taskId,
           fileName: file.name,
@@ -73,8 +72,8 @@ export function FileUploader({
 
       // Step 2: Upload raw bytes directly to S3 / R2 / MinIO (never send credentials: 'include')
       const putRes = await fetch(uploadUrl, {
-        method: 'PUT',
-        headers: { 'Content-Type': file.type },
+        method: "PUT",
+        headers: { "Content-Type": file.type },
         body: file,
       });
       if (!putRes.ok) {
@@ -83,7 +82,7 @@ export function FileUploader({
 
       // Step 3: Persist attachment metadata in PostgreSQL
       await apiFetch(`/api/tasks/${taskId}/attachments`, {
-        method: 'POST',
+        method: "POST",
         body: JSON.stringify({
           fileName: file.name,
           mimeType: file.type,
@@ -95,11 +94,11 @@ export function FileUploader({
       onUploaded();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'Upload failed. Please try again.'
+        err instanceof Error ? err.message : "Upload failed. Please try again.",
       );
     } finally {
       setUploading(false);
-      e.target.value = '';
+      e.target.value = "";
     }
   }
 
@@ -109,33 +108,33 @@ export function FileUploader({
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-2.5">
         <label
-          className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--color-ink-secondary)] transition-colors hover:border-[var(--color-border-strong)] hover:bg-[var(--color-canvas)] hover:text-[var(--color-ink)] ${
-            isDisabled ? 'pointer-events-none opacity-60' : ''
+          className={`inline-flex min-h-8.5 cursor-pointer items-center gap-1.5 rounded-lg border border-(--color-border) bg-white px-3 py-1.5 text-xs font-medium text-(--color-ink-secondary) transition-colors hover:border-(--color-border-strong) hover:bg-(--color-canvas) hover:text-(--color-ink) ${
+            isDisabled ? "pointer-events-none opacity-60" : ""
           }`}
         >
           {uploading ? (
             <Loader2
-              className="h-3.5 w-3.5 animate-spin text-[var(--color-accent)]"
+              className="h-3.5 w-3.5 animate-spin text-(--color-accent)"
               strokeWidth={1.75}
               aria-hidden="true"
             />
           ) : (
             <Paperclip
-              className="h-3.5 w-3.5 text-[var(--color-ink-muted)]"
+              className="h-3.5 w-3.5 text-(--color-ink-muted)"
               strokeWidth={1.75}
               aria-hidden="true"
             />
           )}
-          <span>{uploading ? 'Uploading...' : 'Attach file'}</span>
+          <span>{uploading ? "Uploading..." : "Attach file"}</span>
           <input
             type="file"
             className="sr-only"
-            accept={ALLOWED_MIME_TYPES.join(',')}
+            accept={ALLOWED_MIME_TYPES.join(",")}
             disabled={isDisabled}
             onChange={handleFileChange}
           />
         </label>
-        <span className="font-mono text-[11px] text-[var(--color-ink-muted)]">
+        <span className="font-mono text-[11px] text-(--color-ink-muted)">
           JPG, PNG, WebP, PDF · max 5 MB
         </span>
       </div>
@@ -143,7 +142,7 @@ export function FileUploader({
       {error && (
         <p
           role="alert"
-          className="flex items-start gap-1.5 text-xs text-[var(--color-danger)]"
+          className="flex items-start gap-1.5 text-xs text-(--color-danger)"
         >
           <AlertCircle
             className="mt-0.5 h-3.5 w-3.5 shrink-0"
